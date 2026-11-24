@@ -59,7 +59,7 @@ PRINT *, 'INFO:abi[ELF]'
 !   Help/variable/CMAKE_LANG_COMPILER_ARCHITECTURE_ID.rst
 !   Modules/CMakeCompilerABI.h
 !   Modules/CMakeFortranCompilerABI.F
-!   Modules/Internal/CMakeParseCompilerArchitectureId.cmake
+!   Modules/内部/CMake解析编译器架构标识.配置脚本
 #endif
 #if defined(__APPLE__) && defined(__arm64__)
 #  if defined(__ARM64_ARCH_8_32__)
