@@ -3976,7 +3976,7 @@ int cmake::GetSystemInformation(std::vector<std::string>& args)
   this->AddCMakePaths();
   std::string modulesPath =
     cmStrCat(cmSystemTools::GetCMakeRoot(), "/Modules"_s);
-  std::string inFile = cmStrCat(modulesPath, "/SystemInformation.配置脚本"_s);
+  std::string inFile = cmStrCat(modulesPath, "/系统信息.配置脚本"_s);
   std::string outFile = cmStrCat(destPath, "/构建清单.txt"_s);
 
   // Copy file
