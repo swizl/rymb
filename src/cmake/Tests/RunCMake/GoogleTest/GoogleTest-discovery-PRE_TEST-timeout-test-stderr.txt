@@ -3,7 +3,7 @@ CMake Error at [^
 [ \t]*Error running test executable\.
 +
 [ \t]*Path: '[^']*discovery_timeout_test(\.exe)?'
-[ \t]*Working directory: '[^']*/Tests/RunCMake/GoogleTest/GoogleTest-discovery-timeout'
+[ \t]*Working directory: '[^']*/Tests/RunCMake/谷歌测试/GoogleTest-discovery-timeout'
 [ \t]*Timeout: '[^']*'
 [ \t]*Result: Process terminated due to timeout
 [ \t]*Output:

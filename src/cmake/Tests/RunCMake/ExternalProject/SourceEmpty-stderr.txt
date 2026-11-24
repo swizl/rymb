@@ -1,7 +1,7 @@
-^CMake Error at .*/Modules/ExternalProject/shared_internal_commands\.配置脚本:[0-9]+ \(message\):
+^CMake Error at .*/Modules/外部项目/shared_internal_commands\.配置脚本:[0-9]+ \(message\):
   No download info given for 'MyProj' and its source directory:
 
-   .*/Tests/RunCMake/ExternalProject/SourceEmpty-build/SourceEmpty
+   .*/Tests/RunCMake/外部项目/SourceEmpty-build/SourceEmpty
 
   is not an existing non-empty directory\.  Please specify one of:
 

@@ -2,6 +2,8 @@
    file LICENSE.rst or https://cmake.org/licensing for details.  */
 #include "cmGlobalGenerator.h"
 
+#include "cmModulesCN.h"
+
 #include <algorithm>
 #include <cassert>
 #include <cstdio>
@@ -1143,6 +1145,12 @@ void cmGlobalGenerator::EnableLanguage(
   std::string projectCompatibility =
     cmStrCat(cmSystemTools::GetCMakeRoot(), "/Modules/"_s,
              mf->GetSafeDefinition("PROJECT_NAME"), "Compatibility.配置脚本"_s);
+  if (!cmSystemTools::FileExists(projectCompatibility)) {
+    projectCompatibility = cmStrCat(
+      cmSystemTools::GetCMakeRoot(), "/Modules/"_s,
+      cmModulesCN::TranslateName(cmStrCat(
+        mf->GetSafeDefinition("PROJECT_NAME"), "Compatibility.配置脚本"_s)));
+  }
   if (cmSystemTools::FileExists(projectCompatibility)) {
     mf->ReadListFile(projectCompatibility);
   }

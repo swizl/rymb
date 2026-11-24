@@ -1,6 +1,6 @@
 # This is not supposed to be included by user code, but we need to
 # test it.
-include(${CMAKE_ROOT}/Modules/CMakeDetermineCompilerId.配置脚本)
+include(${CMAKE_ROOT}/Modules/CMake确定编译器标识.配置脚本)
 
 set(MY_BINARY_DIR "@CMAKE_CURRENT_BINARY_DIR@/CompilerIdVendor")
 file(REMOVE_RECURSE ${MY_BINARY_DIR})

@@ -395,7 +395,7 @@ std::map<std::string, std::string> GetOSReleaseVariables(
   cmsys::Glob gl;
   std::vector<std::string> scripts;
   auto const findExpr = cmStrCat(cmSystemTools::GetCMakeRoot(),
-                                 "/Modules/Internal/OSRelease/*.配置脚本"_s);
+                                 "/Modules/内部/系统发行版/*.配置脚本"_s);
   if (gl.FindFiles(findExpr)) {
     scripts = gl.GetFiles();
   }

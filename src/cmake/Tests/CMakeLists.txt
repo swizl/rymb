@@ -3269,7 +3269,7 @@ if(BUILD_TESTING)
         ${build_generator_args}
         --build-project FortranC
         --build-two-config
-        --test-command CMakeFiles/FortranCInterface/FortranCInterface)
+        --test-command CMakeFiles/FortranC接口/FortranCInterface)
       list(APPEND TEST_BUILD_DIRS "${CMake_BINARY_DIR}/Tests/FortranC")
       set_property(TEST FortranC APPEND PROPERTY LABELS "Fortran")
     endif()

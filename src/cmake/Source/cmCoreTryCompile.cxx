@@ -950,8 +950,8 @@ cm::optional<cmTryCompileResult> cmCoreTryCompile::TryCompileCode(
     // Workaround for -Wl,-headerpad_max_install_names issue until we can
     // avoid adding that flag in the platform and compiler language files
     fprintf(fout,
-            "include(\"${CMAKE_ROOT}/Modules/Internal/"
-            "HeaderpadWorkaround.配置脚本\")\n");
+            "include(\"${CMAKE_ROOT}/Modules/内部/"
+            "Headerpad变通.配置脚本\")\n");
 
     if (targetType == cm::TargetType::EXECUTABLE) {
       /* Put the executable at a known location (for COPY_FILE).  */

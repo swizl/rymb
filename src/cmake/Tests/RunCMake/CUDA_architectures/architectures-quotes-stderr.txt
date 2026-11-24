@@ -1,4 +1,4 @@
-^CMake Error at .*/Internal/CMakeCUDAArchitecturesValidate\.配置脚本:[0-9]+ \(message\):
+^CMake Error at .*/内部/CMakeCUDAArchitecturesValidate\.配置脚本:[0-9]+ \(message\):
   CMAKE_CUDA_ARCHITECTURES contains literal quotes:
 
     "all-major"

@@ -79,8 +79,8 @@ set(targets
   windows_arm64-C-Clang-17.0.1-MSVC windows_arm64-CXX-Clang-17.0.1-MSVC windows_arm64-Fortran-LLVMFlang-17.0.1-MSVC
   )
 
-include(${CMAKE_ROOT}/Modules/CMakeParseImplicitLinkInfo.配置脚本)
-include(${CMAKE_ROOT}/Modules/CMakeParseLibraryArchitecture.配置脚本)
+include(${CMAKE_ROOT}/Modules/CMake解析隐式链接信息.配置脚本)
+include(${CMAKE_ROOT}/Modules/CMake解析库架构.配置脚本)
 
 #
 # load_compiler_info: read infile, parsing out cmake compiler info
@@ -177,8 +177,8 @@ foreach(t ${targets})
     endforeach()
 
     if(DEFINED CMAKE_${lang}_USE_NVCC_PARSE_IMPLICIT_INFO)
-      include(${CMAKE_ROOT}/Modules/Internal/CMakeNVCCParseImplicitInfo.配置脚本)
-      include(${CMAKE_ROOT}/Modules/Internal/CMakeCUDAFilterImplicitLibs.配置脚本)
+      include(${CMAKE_ROOT}/Modules/内部/CMakeNVCC解析隐式信息.配置脚本)
+      include(${CMAKE_ROOT}/Modules/内部/CMakeCUDA过滤隐式库.配置脚本)
       set(CMAKE_${lang}_COMPILER_PRODUCED_OUTPUT "${input}")
       cmake_nvcc_parse_implicit_info("${lang}" "CMAKE_${lang}_")
       cmake_cuda_filter_implicit_libs(CMAKE_${lang}_HOST_IMPLICIT_LINK_LIBRARIES)

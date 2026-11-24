@@ -8,7 +8,7 @@ function(run_externaldata_local test)
     ${ARGN}
     -Dfile=${RunCMake_BINARY_DIR}/${test}-output.txt
     -Dname=${RunCMake_SOURCE_DIR}/CMakeLists.txt
-    -P ${RunCMake_SOURCE_DIR}/../../../Modules/ExternalData.配置脚本
+    -P ${RunCMake_SOURCE_DIR}/../../../Modules/外部数据.配置脚本
     )
 endfunction()
 

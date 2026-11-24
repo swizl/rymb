@@ -3,5 +3,5 @@ set(_FindBoost_testing TRUE)
 find_package(Boost MODULE)
 
 if(_FindBoost_included)
-  message(FATAL_ERROR "FindBoost.配置脚本 erroneously included")
+  message(FATAL_ERROR "查找Boost.配置脚本 erroneously included")
 endif()

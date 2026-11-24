@@ -1,2 +1,2 @@
 cmake_policy(SET CMP0146 NEW)
-include(${CMAKE_ROOT}/Modules/FindCUDA.配置脚本)
+include(${CMAKE_ROOT}/Modules/查找CUDA.配置脚本)

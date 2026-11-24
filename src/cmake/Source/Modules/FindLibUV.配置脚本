@@ -100,7 +100,7 @@ unset(_LibUV_H_REGEX)
 unset(_LibUV_H)
 
 #-----------------------------------------------------------------------------
-include(${CMAKE_CURRENT_LIST_DIR}/../../Modules/FindPackageHandleStandardArgs.配置脚本)
+include(${CMAKE_CURRENT_LIST_DIR}/../../Modules/查找包处理标准参数.配置脚本)
 find_package_handle_standard_args(LibUV
   REQUIRED_VARS LibUV_LIBRARY LibUV_INCLUDE_DIR
   VERSION_VAR LibUV_VERSION

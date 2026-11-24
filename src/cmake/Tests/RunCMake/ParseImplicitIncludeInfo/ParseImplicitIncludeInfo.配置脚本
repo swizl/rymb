@@ -66,7 +66,7 @@ if(NOT CMAKE_HOST_WIN32)
   )
 endif()
 
-include(${CMAKE_ROOT}/Modules/CMakeParseImplicitIncludeInfo.配置脚本)
+include(${CMAKE_ROOT}/Modules/CMake解析隐式包含信息.配置脚本)
 
 #
 # load_compiler_info: read infile, parsing out cmake compiler info
@@ -124,8 +124,8 @@ foreach(t ${targets})
     file(READ ${outfile} output)
     string(STRIP "${output}" output)
     if(DEFINED CMAKE_${lang}_USE_NVCC_PARSE_IMPLICIT_INFO)
-      include(${CMAKE_ROOT}/Modules/CMakeParseImplicitLinkInfo.配置脚本)
-      include(${CMAKE_ROOT}/Modules/Internal/CMakeNVCCParseImplicitInfo.配置脚本)
+      include(${CMAKE_ROOT}/Modules/CMake解析隐式链接信息.配置脚本)
+      include(${CMAKE_ROOT}/Modules/内部/CMakeNVCC解析隐式信息.配置脚本)
       set(CMAKE_${lang}_COMPILER_PRODUCED_OUTPUT "${input}")
       cmake_nvcc_parse_implicit_info("${lang}" "CMAKE_${lang}_")
       set(idirs "${CMAKE_${lang}_TOOLKIT_INCLUDE_DIRECTORIES}")

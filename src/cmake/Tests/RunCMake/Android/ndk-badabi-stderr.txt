@@ -1,4 +1,4 @@
-^CMake Error at .*/Modules/Platform/Android-Determine\.配置脚本:[0-9]+ \(message\):
+^CMake Error at .*/Modules/平台/Android-Determine\.配置脚本:[0-9]+ \(message\):
   Android: Unknown ABI CMAKE_ANDROID_ARCH_ABI='badabi'\.
 Call Stack \(most recent call first\):
   .*/Modules/CMakeDetermineSystem\.配置脚本:[0-9]+ \(include\)

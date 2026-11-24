@@ -1,6 +1,6 @@
 # This is not supposed to be included by user code, but we need to
 # test it.
-include(${CMAKE_ROOT}/Modules/CMakeParseImplicitLinkInfo.配置脚本)
+include(${CMAKE_ROOT}/Modules/CMake解析隐式链接信息.配置脚本)
 
 set(CMAKE_FIND_LIBRARY_PREFIXES "disabled-for-test-")
 set(CMAKE_FIND_LIBRARY_SUFFIXES "-disabled-for-test")

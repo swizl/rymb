@@ -1,5 +1,5 @@
 set(UCP_FOO TRUE)
 
-include(${CMAKE_ROOT}/Modules/FindPackageHandleStandardArgs.配置脚本)
+include(${CMAKE_ROOT}/Modules/查找包处理标准参数.配置脚本)
 
 find_package_handle_standard_args(UpperCasePackage REQUIRED_VARS UCP_FOO)

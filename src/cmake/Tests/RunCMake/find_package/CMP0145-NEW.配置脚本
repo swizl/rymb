@@ -3,5 +3,5 @@ set(_FindDart_testing TRUE)
 find_package(Dart MODULE)
 
 if(_FindDart_included)
-  message(FATAL_ERROR "FindDart.配置脚本 erroneously included")
+  message(FATAL_ERROR "查找Dart.配置脚本 erroneously included")
 endif()

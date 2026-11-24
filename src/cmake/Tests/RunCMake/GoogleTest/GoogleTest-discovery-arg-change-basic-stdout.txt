@@ -1,4 +1,4 @@
-Test project .*/Tests/RunCMake/GoogleTest/GoogleTest-discovery-arg-change
+Test project .*/Tests/RunCMake/谷歌测试/GoogleTest-discovery-arg-change
   Test #1: basic\.case_foo
   Test #2: basic\.case_bar
   Test #3: basic\.disabled_case \(Disabled\)

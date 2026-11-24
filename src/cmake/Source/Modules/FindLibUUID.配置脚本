@@ -70,7 +70,7 @@ find_path(LibUUID_INCLUDE_DIR
 mark_as_advanced(LibUUID_INCLUDE_DIR)
 
 #-----------------------------------------------------------------------------
-include(${CMAKE_CURRENT_LIST_DIR}/../../Modules/FindPackageHandleStandardArgs.配置脚本)
+include(${CMAKE_CURRENT_LIST_DIR}/../../Modules/查找包处理标准参数.配置脚本)
 find_package_handle_standard_args(LibUUID
   REQUIRED_VARS LibUUID_LIBRARY LibUUID_INCLUDE_DIR
   )

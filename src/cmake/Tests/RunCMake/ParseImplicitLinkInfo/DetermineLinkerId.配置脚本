@@ -1,4 +1,4 @@
-include(${CMAKE_ROOT}/Modules/Internal/CMakeDetermineLinkerId.配置脚本)
+include(${CMAKE_ROOT}/Modules/内部/CMake确定链接器标识.配置脚本)
 
 set(tools
   aix7.3-ld

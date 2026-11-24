@@ -24,7 +24,7 @@ endif()
 # install the Qt4 app with qsqlite plugin
 install(CODE "file(REMOVE_RECURSE \"${CMAKE_INSTALL_PREFIX}\")")
 install(TARGETS testdeploy DESTINATION .)
-include(../../Modules/DeployQt4.配置脚本)
+include(../../Modules/部署Qt4.配置脚本)
 if(APPLE)
   install_qt4_executable(testdeploy.app "qsqlite")
 elseif(WIN32)

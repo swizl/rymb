@@ -9,7 +9,7 @@ set(ORIGINAL_MODULE_PATH "${CMAKE_MODULE_PATH}")
 file(GLOB FIND_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../../../Modules/Find*.配置脚本" )
 
 if(CMAKE_C_COMPILER_ID MATCHES "(Borland|Embarcadero|Watcom)")
-  list(FILTER FIND_MODULES EXCLUDE REGEX Modules/FindOpenCL.配置脚本)
+  list(FILTER FIND_MODULES EXCLUDE REGEX Modules/查找OpenCL.配置脚本)
 endif()
 
 macro(do_find MODULE_NAME)

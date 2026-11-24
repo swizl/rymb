@@ -103,7 +103,7 @@ set(MACHO_CURRENT_VERSION "${MACHO_COMPATIBILITY_VERSION}.${_revision}")
 
 # Enable CMAKE_PUSH_CHECK_STATE() and CMAKE_POP_CHECK_STATE() macros
 # saving and restoring the state of the variables.
-INCLUDE(${CMake_SOURCE_DIR}/Modules/CMakePushCheckState.配置脚本)
+INCLUDE(${CMake_SOURCE_DIR}/Modules/CMake压入检查状态.配置脚本)
 
 if(0) # XXX(cmake): do not let pkg-config override our search paths
 # Enable the pkg-config helpers.

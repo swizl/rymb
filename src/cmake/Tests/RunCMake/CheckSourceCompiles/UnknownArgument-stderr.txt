@@ -1,5 +1,5 @@
 ^CMake Error at [^
-]*/Modules/Internal/CheckSourceCompiles\.配置脚本:[0-9]+ \(message\):
+]*/Modules/内部/CheckSourceCompiles\.配置脚本:[0-9]+ \(message\):
   Unknown argument:
 
     BAD

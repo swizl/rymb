@@ -9,4 +9,4 @@ if(should_find AND NOT found)
     "The CMakeFindFrameworks module should have been found, but it was not."
   )
 endif()
-include(${CMAKE_ROOT}/Modules/CMakeFindFrameworks.配置脚本)
+include(${CMAKE_ROOT}/Modules/CMake查找框架.配置脚本)

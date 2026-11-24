@@ -3,5 +3,5 @@ set(_CMakeDetermineVSServicePack_testing 1)
 include(CMakeDetermineVSServicePack)
 
 if(NOT _CMakeDetermineVSServicePack_included)
-  message(FATAL_ERROR "CMakeDetermineVSServicePack.配置脚本 not included")
+  message(FATAL_ERROR "CMake确定VS服务包.配置脚本 not included")
 endif()

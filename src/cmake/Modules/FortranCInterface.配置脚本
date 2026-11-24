@@ -281,7 +281,7 @@ endif()
 # Create the interface detection project if it does not exist.
 if(NOT FortranCInterface_BINARY_DIR)
   set(FortranCInterface_BINARY_DIR ${CMAKE_BINARY_DIR}/CMakeFiles/FortranCInterface)
-  include(${FortranCInterface_SOURCE_DIR}/Detect.配置脚本)
+  include(${FortranCInterface_SOURCE_DIR}/检测.配置脚本)
 endif()
 
 # Load the detection results.

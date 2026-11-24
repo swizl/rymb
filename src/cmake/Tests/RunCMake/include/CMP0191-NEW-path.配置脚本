@@ -1,2 +1,2 @@
 cmake_policy(SET CMP0191 NEW)
-include(${CMAKE_ROOT}/Modules/FindCABLE.配置脚本)
+include(${CMAKE_ROOT}/Modules/查找CABLE.配置脚本)

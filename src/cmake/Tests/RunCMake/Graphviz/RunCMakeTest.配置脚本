@@ -24,7 +24,7 @@ function(run_test test_name graphviz_option_name graphviz_option_value)
   # Set ${graphviz_option_name} to ${graphviz_option_value}.
   if(graphviz_option_name)
     configure_file(${CMAKE_CURRENT_LIST_DIR}/CMakeGraphVizOptions.配置脚本.in
-      ${RunCMake_TEST_BINARY_DIR}/CMakeGraphVizOptions.配置脚本
+      ${RunCMake_TEST_BINARY_DIR}/CMakeGraphViz选项.配置脚本
     )
   endif()
 

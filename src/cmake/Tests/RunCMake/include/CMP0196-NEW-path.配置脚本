@@ -1,2 +1,2 @@
 cmake_policy(SET CMP0196 NEW)
-include(${CMAKE_ROOT}/Modules/CMakeDetermineVSServicePack.配置脚本)
+include(${CMAKE_ROOT}/Modules/CMake确定VS服务包.配置脚本)

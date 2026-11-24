@@ -6,4 +6,4 @@
 ]*TestGitRetry-prefix/tmp/TestGitRetry-gitclone\.配置脚本:[0-9]+ \(message\):
  +Failed to clone repository:[
  ]*
- +'[^']*/Tests/RunCMake/ExternalProject/GitCloneRetry-build/TestGitRetry\.git'
+ +'[^']*/Tests/RunCMake/外部项目/GitCloneRetry-build/TestGitRetry\.git'

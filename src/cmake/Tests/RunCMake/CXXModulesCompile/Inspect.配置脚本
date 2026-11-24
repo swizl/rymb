@@ -2,7 +2,7 @@ enable_language(CXX)
 
 set(info "")
 
-# See `Modules/Compiler/MSVC-CXX.配置脚本` for this. If there is explicitly no
+# See `Modules/编译器/MSVC-CXX.配置脚本` for this. If there is explicitly no
 # default, the feature list is populated to be everything.
 if (DEFINED CMAKE_CXX_STANDARD_DEFAULT AND
     CMAKE_CXX_STANDARD_DEFAULT STREQUAL "")

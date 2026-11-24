@@ -4,6 +4,8 @@
 
 #include "cmMakefile.h"
 
+#include "cmModulesCN.h"
+
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -3651,16 +3653,29 @@ std::string cmMakefile::GetModulesFile(cm::string_view filename, bool& system,
     }
   }
 
-  // Always search in the standard modules location.
+  // Always search in the standard modules location.  Module files are
+  // installed under Chinese names; translate the requested English name
+  // and fall back to the original name for untranslated modules.
+  std::string const translated =
+    cmModulesCN::TranslateName(std::string{ filename });
   moduleInCMakeRoot =
-    cmStrCat(cmSystemTools::GetCMakeRoot(), "/Modules/"_s, filename);
+    cmStrCat(cmSystemTools::GetCMakeRoot(), "/Modules/"_s, translated);
   cmSystemTools::ConvertToUnixSlashes(moduleInCMakeRoot);
   if (!cmSystemTools::FileExists(moduleInCMakeRoot)) {
     if (debug) {
       debugBuffer =
         cmStrCat(std::move(debugBuffer), "  "_s, moduleInCMakeRoot, '\n');
     }
-    moduleInCMakeRoot.clear();
+    moduleInCMakeRoot =
+      cmStrCat(cmSystemTools::GetCMakeRoot(), "/Modules/"_s, filename);
+    cmSystemTools::ConvertToUnixSlashes(moduleInCMakeRoot);
+    if (!cmSystemTools::FileExists(moduleInCMakeRoot)) {
+      if (debug) {
+        debugBuffer =
+          cmStrCat(std::move(debugBuffer), "  "_s, moduleInCMakeRoot, '\n');
+      }
+      moduleInCMakeRoot.clear();
+    }
   }
 
   // Normally, prefer the files found in CMAKE_MODULE_PATH. Only when the file
@@ -3686,8 +3701,10 @@ std::string cmMakefile::GetModulesFile(cm::string_view filename, bool& system,
 
 #if defined(_WIN32) || defined(__APPLE__)
   if (!result.empty()) {
-    std::string const requestedName =
-      cmSystemTools::GetFilenameName(std::string{ filename });
+    std::string const requestedName = cmSystemTools::GetFilenameName(
+      !moduleInCMakeRoot.empty() && result == moduleInCMakeRoot
+        ? translated
+        : std::string{ filename });
     std::string actualName;
     cmsys::Status const status =
       cmSystemTools::ReadNameOnDisk(result, actualName);

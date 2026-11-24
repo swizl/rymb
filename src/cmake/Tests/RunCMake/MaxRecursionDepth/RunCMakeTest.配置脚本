@@ -55,7 +55,7 @@ run_ctest_recursive(ctest_read_custom_files)
 
 # We run the ctest_run_script() test separately and only with an explicit limit
 # because ctest_run_script() is taxing and slow, and because the implicit
-# recursion limit is hit by CTestScriptMode.配置脚本 before we can test it
+# recursion limit is hit by CTest脚本模式.配置脚本 before we can test it
 # properly. The "implicit" and "invalid" cases are already thoroughly covered
 # by the other tests above.
 run_ctest(ctest_run_script-var "-DCMAKE_MODULE_PATH=${CMAKE_CURRENT_LIST_DIR}" -DTEST_NAME=ctest_run_script -DCMAKE_MAXIMUM_RECURSION_DEPTH=10)

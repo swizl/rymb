@@ -86,7 +86,7 @@ else()
 endif()
 
 message("use the module now")
-include(${CMAKE_ROOT}/Modules/TestForANSIForScope.配置脚本)
+include(${CMAKE_ROOT}/Modules/测试ANSI作用域.配置脚本)
 if(CMAKE_ANSI_FOR_SCOPE)
   message("Compiler supports ansi for")
 else()

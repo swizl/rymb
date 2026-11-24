@@ -1,5 +1,5 @@
 ^CMake Warning \(author\) at [^
-]*/Modules/Internal/CheckSourceRuns\.配置脚本:[0-9]+ \(message\):
+]*/Modules/内部/CheckSourceRuns\.配置脚本:[0-9]+ \(message\):
   Unknown argument:
 
     BAD
@@ -12,7 +12,7 @@ Call Stack \(most recent call first\):
 This warning is for project developers\.  Use -Wno-author to suppress it\.
 
 CMake Error at [^
-]*/Modules/Internal/CheckSourceRuns\.配置脚本:[0-9]+ \(message\):
+]*/Modules/内部/CheckSourceRuns\.配置脚本:[0-9]+ \(message\):
   Unknown argument:
 
     BAD

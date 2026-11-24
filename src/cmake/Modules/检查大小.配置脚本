@@ -1,0 +1,8 @@
+# Distributed under the OSI-approved BSD 3-Clause License.  See accompanying
+# file LICENSE.rst or https://cmake.org/licensing for details.
+
+
+message(SEND_ERROR
+        "Modules/检查大小.配置脚本 has been removed.  "
+        "Use Modules/检查类型大小.配置脚本 instead.  This "
+        "compatibility check may be removed before the next release!")

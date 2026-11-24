@@ -238,7 +238,7 @@ project(CURL
 # CMake does not recognize some targets accurately. Touch up configuration manually as a workaround.
 if(WINDOWS_STORE AND MINGW)  # MinGW UWP build
   # CMake (as of 3.31.2) gets confused and applies the MSVC rc.exe command-line
-  # template to windres. Reset it to the windres template as in 'Modules/Platform/Windows-windres.配置脚本':
+  # template to windres. Reset it to the windres template as in 'Modules/平台/Windows-windres.配置脚本':
   set(CMAKE_RC_COMPILE_OBJECT "<CMAKE_RC_COMPILER> -O coff <DEFINES> <INCLUDES> <FLAGS> <SOURCE> <OBJECT>")
 elseif(DOS AND CMAKE_C_COMPILER_ID STREQUAL "GNU")  # DJGPP
   set(CMAKE_STATIC_LIBRARY_PREFIX "lib")
@@ -2662,7 +2662,7 @@ if(NOT CURL_DISABLE_INSTALL)
       "${PROJECT_SOURCE_DIR}/CMake/FindBrotli.配置脚本"
       "${PROJECT_SOURCE_DIR}/CMake/FindCares.配置脚本"
       "${PROJECT_SOURCE_DIR}/CMake/FindGSS.配置脚本"
-      "${PROJECT_SOURCE_DIR}/CMake/FindGnuTLS.配置脚本"
+      "${PROJECT_SOURCE_DIR}/CMake/查找GnuTLS.配置脚本"
       "${PROJECT_SOURCE_DIR}/CMake/FindLDAP.配置脚本"
       "${PROJECT_SOURCE_DIR}/CMake/FindLibbacktrace.配置脚本"
       "${PROJECT_SOURCE_DIR}/CMake/FindLibgsasl.配置脚本"

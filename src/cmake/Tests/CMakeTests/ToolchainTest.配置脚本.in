@@ -1,7 +1,7 @@
 ############################################################
 # some preparations so that the CMakeDetermineXXX.配置脚本 files will work in scripted mode
 
-# overwrite mark_as_advanced(), since this is used in CMakeDetermineCCompiler.配置脚本
+# overwrite mark_as_advanced(), since this is used in CMake确定C编译器.配置脚本
 # which will complain that it can"t be used in script mode
 macro(MARK_AS_ADVANCED)
 endmacro()
@@ -14,7 +14,7 @@ set(CMAKE_CXX_COMPILER_ID_RUN 1)
 
 set(MY_SOURCE_DIR "@CMAKE_CURRENT_SOURCE_DIR@")
 
-# at first load CMakeDetermineSystem.配置脚本 without toolchain file
+# at first load CMake确定系统.配置脚本 without toolchain file
 set(CMAKE_TOOLCHAIN_FILE)
 include(CMakeDetermineSystem)
 

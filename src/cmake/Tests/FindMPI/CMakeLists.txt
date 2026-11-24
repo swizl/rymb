@@ -9,8 +9,8 @@ endforeach()
 add_test(NAME FindMPI.Test COMMAND
   ${CMAKE_CTEST_COMMAND} -C $<CONFIGURATION>
   --build-and-test
-  "${CMake_SOURCE_DIR}/Tests/FindMPI/Test"
-  "${CMake_BINARY_DIR}/Tests/FindMPI/Test"
+  "${CMake_SOURCE_DIR}/Tests/查找MPI/Test"
+  "${CMake_BINARY_DIR}/Tests/查找MPI/Test"
   ${build_generator_args}
   --build-project TestFindMPI
   --build-options ${build_options}

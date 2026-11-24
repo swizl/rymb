@@ -1,2 +1,2 @@
 
-include(${CMAKE_ROOT}/Modules/WriteCompilerDetectionHeader.配置脚本)
+include(${CMAKE_ROOT}/Modules/写编译器检测头文件.配置脚本)

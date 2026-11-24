@@ -1472,7 +1472,7 @@ std::string cmCPackGenerator::FindTemplate(cm::string_view name,
   if (ffile.empty()) {
     // Fall back to our internal builtin default.
     ffile = cmStrCat(cmSystemTools::GetCMakeRoot(),
-                     "/Modules/Internal/CPack/"_s, alt ? *alt : ""_s, name);
+                     "/Modules/内部/CPack/"_s, alt ? *alt : ""_s, name);
     cmSystemTools::ConvertToUnixSlashes(ffile);
     if (!cmSystemTools::FileExists(ffile)) {
       ffile.clear();

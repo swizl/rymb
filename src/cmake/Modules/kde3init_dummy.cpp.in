@@ -1,5 +1,5 @@
 
-/* used by KDE3Macros.配置脚本 */
+/* used by KDE3宏.配置脚本 */
 
 extern "C" int kdemain(int argc, char* argv[]);
 extern "C" int kdeinitmain(int argc, char* argv[]) { return kdemain(argc,argv); }

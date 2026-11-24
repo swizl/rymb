@@ -1,4 +1,4 @@
-^CMake Error at .*/Modules/Platform/Android-Common\.配置脚本:[0-9]+ \(message\):
+^CMake Error at .*/Modules/平台/Android-Common\.配置脚本:[0-9]+ \(message\):
   The CMAKE_ANDROID_STL_TYPE 'badstl' is not one of the allowed values:
 
     .*

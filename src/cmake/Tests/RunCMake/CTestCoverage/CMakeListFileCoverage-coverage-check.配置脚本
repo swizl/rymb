@@ -22,5 +22,5 @@ if(pos EQUAL -1)
   string(APPEND RunCMake_TEST_FAILED "CoverageLog-0.xml has no merged count for line 2 of Shared.配置脚本:\n${shared_log}\n")
 endif()
 
-expect_no_file(CMakePrintHelpers.配置脚本)
+expect_no_file(CMake打印辅助.配置脚本)
 expect_no_file(Generated.配置脚本)

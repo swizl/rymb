@@ -7,4 +7,4 @@ if (should_find AND NOT found)
   message(FATAL_ERROR
     "The Documentation module should have been found, but it was not.")
 endif ()
-include(${CMAKE_ROOT}/Modules/Documentation.配置脚本)
+include(${CMAKE_ROOT}/Modules/文档.配置脚本)

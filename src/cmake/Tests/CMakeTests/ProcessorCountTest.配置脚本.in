@@ -49,14 +49,14 @@ if(processor_count EQUAL 0)
   set(fatal 1)
   message("err 1")
   message("could not determine number of processors
-- Additional code for this platform needed in ProcessorCount.配置脚本?")
+- Additional code for this platform needed in 处理器数量.配置脚本?")
   message("")
 endif()
 
 if(NOT system_info_processor_count EQUAL processor_count)
   set(err 2)
   message("err 2")
-  message("SystemInformation and ProcessorCount.配置脚本 disagree:\n"
+  message("SystemInformation and 处理器数量.配置脚本 disagree:\n"
     "processor_count='${processor_count}'\n"
     "SystemInformation processor_count='${system_info_processor_count}'")
   message("")
@@ -78,5 +78,5 @@ if(NOT system_info_processor_count MATCHES "^[0-9]+$")
 endif()
 
 if(fatal)
-  message(FATAL_ERROR "processor_count='${processor_count}' - see previous test output for more details - it is likely more/different code is needed in ProcessorCount.配置脚本 to fix this test failure - processor_count should be a non-zero positive integer (>=1) for all supported CMake platforms")
+  message(FATAL_ERROR "processor_count='${processor_count}' - see previous test output for more details - it is likely more/different code is needed in 处理器数量.配置脚本 to fix this test failure - processor_count should be a non-zero positive integer (>=1) for all supported CMake platforms")
 endif()
