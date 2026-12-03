@@ -22,45 +22,45 @@
 #include "genidl_typeinfo.h"
 #include "genidl_typinfo.h"
 
-static void
-fill_typb (sTI2TypLib *tl, sTI2TypeBase *tb, size_t off, unsigned char *dsrc, unsigned char *tdta, uint32_t length);
-static void
-print_typb_options (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, const char *prefix, const char *dllname);
-static void
-printInterfaceFuncVars (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, const char *prefix);
-static void
-printArgFlags (FILE *fp, uint32_t aflags);
-static void
+静态 空
+填充类型库 (sTI2TypLib *tl, sTI2TypeBase *tb, size_t off, 无符号 字符 *dsrc, 无符号 字符 *tdta, uint32_t length);
+静态 空
+打印类型库选项 (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, 常量 字符 *prefix, 常量 字符 *dllname);
+静态 空
+打印接口函数变量 (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, 常量 字符 *prefix);
+静态 空
+打印参数标志 (FILE *fp, uint32_t aflags);
+静态 空
 printFuncOption (FILE *fp, uint32_t flags, uint32_t id, uint32_t defid,
-		 uint32_t funcKind, const char **fctPrefix, const char *prefix,
+		 uint32_t funcKind, 常量 字符 **fctPrefix, 常量 字符 *prefix,
 		 uint32_t invokeKind);
-static void
+静态 空
 printVarOption (FILE *fp, uint32_t flags, uint32_t id, uint32_t defid,
-		uint32_t varKind, const char **varPrefix,
-		const char *prefix);
-static void
-printEnum (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, const char *prefix_);
+		uint32_t varKind, 常量 字符 **varPrefix,
+		常量 字符 *prefix);
+静态 空
+打印枚举 (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, 常量 字符 *prefix_);
 
-void
-TI2_typlib_dest (sTI2TypLib *tl)
+空
+类型库销毁 (sTI2TypLib *tl)
 {
-  if (!tl)
-    return;
-  TI_dest_typs (&tl->ti2_typs);
-  if (tl->guid)
+  如果 (!tl)
+    返回;
+  类型信息销毁全部 (&tl->ti2_typs);
+  如果 (tl->guid)
     free (tl->guid);
-  if (tl->helpstring)
+  如果 (tl->helpstring)
     free (tl->helpstring);
-  if (tl->helpfile)
+  如果 (tl->helpfile)
     free (tl->helpfile);
-  if (tl->name)
+  如果 (tl->name)
     free (tl->name);
-  if (tl->typinfos_hash)
+  如果 (tl->typinfos_hash)
     free (tl->typinfos_hash);
-  if (tl->typb)
+  如果 (tl->typb)
     {
       size_t i;
-      for (i=0;i<tl->nr_typinfos;i++)
+      循环 (i=0;i<tl->nr_typinfos;i++)
       {
 	; /* Clean typb */
       }
@@ -70,127 +70,127 @@ TI2_typlib_dest (sTI2TypLib *tl)
 }
 
 sTI2TypLib *
-TI2_typlib_init (unsigned char *dta, size_t len)
+类型库初始化 (无符号 字符 *dta, size_t len)
 {
   sTI2TypLib *tl = NULL;
   sTypeLibMSFT *t = (sTypeLibMSFT *) dta;
   sSegMSFT *segs;
-  unsigned char *d;
+  无符号 字符 *d;
   int32_t *typeinfos;
-  int i = 0;
+  整数 i = 0;
 
-  if (!len || !dta || t->magic1 != TYPELIB_MSFT_MAGIC)
-    return NULL;
-  tl = (sTI2TypLib *) malloc (sizeof (sTI2TypLib));
-  memset (tl, 0, sizeof (sTI2TypLib));
-  TI_init_typs (&tl->ti2_typs);
+  如果 (!len || !dta || t->magic1 != TYPELIB_MSFT_MAGIC)
+    返回 NULL;
+  tl = (sTI2TypLib *) malloc (大小 (sTI2TypLib));
+  memset (tl, 0, 大小 (sTI2TypLib));
+  类型信息初始化 (&tl->ti2_typs);
 
   i = 0;
-  if (t->var_flags & 0x100)
+  如果 (t->var_flags & 0x100)
     i++;
   typeinfos = (int32_t *) &t->dta[i];
-  d = (unsigned char *) &typeinfos[t->nr_typeinfos];
+  d = (无符号 字符 *) &typeinfos[t->nr_typeinfos];
   segs = (sSegMSFT *) d;
-  d = (unsigned char *) &segs[eSegMSFT_MAX];
+  d = (无符号 字符 *) &segs[eSegMSFT_MAX];
 
   /* Initialize constants pools.  */
-  TI2_import_name (&tl->ti2_typs,dta + segs[eSegMSFT_NAME].offset, segs[eSegMSFT_NAME].length);
-  TI2_import_string (&tl->ti2_typs,dta + segs[eSegMSFT_STRING].offset, segs[eSegMSFT_STRING].length);
-  TI2_import_guid (&tl->ti2_typs,dta + segs[eSegMSFT_GUID].offset, segs[eSegMSFT_GUID].length);
-  TI2_import_importlibs (&tl->ti2_typs, dta + segs[eSegMSFT_IMPORTFILES].offset, segs[eSegMSFT_IMPORTFILES].length);
-  TI2_import_importref (&tl->ti2_typs, dta + segs[eSegMSFT_IMPORTINFO].offset, segs[eSegMSFT_IMPORTINFO].length);
-  TI2_import_typinfo_names (&tl->ti2_typs,
+  导入名称 (&tl->ti2_typs,dta + segs[eSegMSFT_NAME].offset, segs[eSegMSFT_NAME].length);
+  导入字符串 (&tl->ti2_typs,dta + segs[eSegMSFT_STRING].offset, segs[eSegMSFT_STRING].length);
+  导入GUID (&tl->ti2_typs,dta + segs[eSegMSFT_GUID].offset, segs[eSegMSFT_GUID].length);
+  导入库列表 (&tl->ti2_typs, dta + segs[eSegMSFT_IMPORTFILES].offset, segs[eSegMSFT_IMPORTFILES].length);
+  导入引用项 (&tl->ti2_typs, dta + segs[eSegMSFT_IMPORTINFO].offset, segs[eSegMSFT_IMPORTINFO].length);
+  导入类型信息名 (&tl->ti2_typs,
     dta + segs[eSegMSFT_TYPEINFO].offset, segs[eSegMSFT_TYPEINFO].length);
-  TI2_import_typedesc (&tl->ti2_typs,dta + segs[eSegMSFT_TYPEDESC].offset, segs[eSegMSFT_TYPEDESC].length);
-  TI2_import_customdata (&tl->ti2_typs, dta + segs[eSegMSFT_CUSTDATA].offset, segs[eSegMSFT_CUSTDATA].length);
-  TI2_import_array (&tl->ti2_typs, dta + segs[eSegMSFT_ARRAYDESC].offset, segs[eSegMSFT_ARRAYDESC].length);
-  TI2_import_ref (&tl->ti2_typs, dta + segs[eSegMSFT_REFERENCES].offset, segs[eSegMSFT_REFERENCES].length);
-  TI2_import_customdataguid (&tl->ti2_typs, dta + segs[eSegMSFT_CUSTDATAGUID].offset, segs[eSegMSFT_CUSTDATAGUID].length);
+  导入类型描述 (&tl->ti2_typs,dta + segs[eSegMSFT_TYPEDESC].offset, segs[eSegMSFT_TYPEDESC].length);
+  导入自定义数据 (&tl->ti2_typs, dta + segs[eSegMSFT_CUSTDATA].offset, segs[eSegMSFT_CUSTDATA].length);
+  导入数组 (&tl->ti2_typs, dta + segs[eSegMSFT_ARRAYDESC].offset, segs[eSegMSFT_ARRAYDESC].length);
+  导入引用 (&tl->ti2_typs, dta + segs[eSegMSFT_REFERENCES].offset, segs[eSegMSFT_REFERENCES].length);
+  导入自定义数据GUID (&tl->ti2_typs, dta + segs[eSegMSFT_CUSTDATAGUID].offset, segs[eSegMSFT_CUSTDATAGUID].length);
 
   tl->ver_major = t->ver_major;
   tl->ver_minor = t->ver_minor;
   tl->version = t->version;
   tl->lcid1 = t->lcid;
   tl->lcid2 = t->lcid2;
-  if (t->pos_guid != -1)
-    tl->guid = TI_get_typ_name (&tl->ti2_typs, t->pos_guid, TITYP_GUIDS, "");
+  如果 (t->pos_guid != -1)
+    tl->guid = 类型信息取类型名 (&tl->ti2_typs, t->pos_guid, TITYP_GUIDS, "");
   tl->flags = t->flags;
   tl->setFlags = t->var_flags;
   tl->helpstringctx = t->helpstringcontext;
   tl->helpctx = t->helpcontext;
-  if (t->helpstring != -1)
-    tl->helpstring = TI_get_typ_name (&tl->ti2_typs, t->helpstring, TITYP_STR, "");
-  if (t->helpfile != -1)
-    tl->helpfile = TI_get_typ_name (&tl->ti2_typs, t->helpfile, TITYP_STR, "");
-  if (t->name_offset != -1)
+  如果 (t->helpstring != -1)
+    tl->helpstring = 类型信息取类型名 (&tl->ti2_typs, t->helpstring, TITYP_STR, "");
+  如果 (t->helpfile != -1)
+    tl->helpfile = 类型信息取类型名 (&tl->ti2_typs, t->helpfile, TITYP_STR, "");
+  如果 (t->name_offset != -1)
     {
-      tl->name = TI_get_typ_name (&tl->ti2_typs, t->name_offset, TITYP_NAME, "");
-      genidl_strlwr (tl->name);
+      tl->name = 类型信息取类型名 (&tl->ti2_typs, t->name_offset, TITYP_NAME, "");
+      字符串转小写 (tl->name);
     }
   tl->dispatch = t->dispatchpos;
   tl->nr_typinfos = t->nr_typeinfos;
   tl->nr_impinfos = t->nr_impinfos;
-  if (tl->nr_typinfos > 0)
+  如果 (tl->nr_typinfos > 0)
     {
       size_t ii;
-      tl->typinfos_hash = (uint32_t *) malloc (sizeof (uint32_t) * tl->nr_typinfos);
-      memcpy (tl->typinfos_hash, typeinfos, sizeof (uint32_t) * tl->nr_typinfos);
-      tl->typb = (sTI2TypeBase *) malloc (sizeof (sTI2TypeBase) * tl->nr_typinfos);
-      memset (tl->typb, 0, sizeof (sTI2TypeBase) * tl->nr_typinfos);
-      for (ii = 0;ii < tl->nr_typinfos; ii++)
+      tl->typinfos_hash = (uint32_t *) malloc (大小 (uint32_t) * tl->nr_typinfos);
+      memcpy (tl->typinfos_hash, typeinfos, 大小 (uint32_t) * tl->nr_typinfos);
+      tl->typb = (sTI2TypeBase *) malloc (大小 (sTI2TypeBase) * tl->nr_typinfos);
+      memset (tl->typb, 0, 大小 (sTI2TypeBase) * tl->nr_typinfos);
+      循环 (ii = 0;ii < tl->nr_typinfos; ii++)
       {
-	fill_typb (tl, &tl->typb[ii], ii, dta, dta + segs[eSegMSFT_TYPEINFO].offset, segs[eSegMSFT_TYPEINFO].length);
+	填充类型库 (tl, &tl->typb[ii], ii, dta, dta + segs[eSegMSFT_TYPEINFO].offset, segs[eSegMSFT_TYPEINFO].length);
       }
     }
-  return tl;
+  返回 tl;
 }
 
-static void
-fill_typb (sTI2TypLib *tl, sTI2TypeBase *tb, size_t off, unsigned char *dsrc, unsigned char *tdta, uint32_t length)
+静态 空
+填充类型库 (sTI2TypLib *tl, sTI2TypeBase *tb, size_t off, 无符号 字符 *dsrc, 无符号 字符 *tdta, uint32_t length)
 {
-  sMSFT_TypeInfoBase *t = (sMSFT_TypeInfoBase *) &tdta[off * sizeof (sMSFT_TypeInfoBase)];
-  if (length <= (off * sizeof (sMSFT_TypeInfoBase)))
-    return;
+  sMSFT_TypeInfoBase *t = (sMSFT_TypeInfoBase *) &tdta[off * 大小 (sMSFT_TypeInfoBase)];
+  如果 (length <= (off * 大小 (sMSFT_TypeInfoBase)))
+    返回;
   tb->kind = (t->typekind & 0xf);
   tb->kflags = (t->typekind >> 4) & 0xfff;
   tb->flags= t->flags;
   tb->cFuncs = t->cElement & 0xffff;
   tb->cVars = (t->cElement >> 16) & 0xffff;
-  tb->name = TI_get_typ_name (&tl->ti2_typs, (uint32_t) (off * sizeof (sMSFT_TypeInfoBase)),
+  tb->name = 类型信息取类型名 (&tl->ti2_typs, (uint32_t) (off * 大小 (sMSFT_TypeInfoBase)),
     TITYP_TYPINFO_NAMES, "");
-  if (t->posguid != -1)
-    tb->guid = TI_get_typ_name (&tl->ti2_typs, (uint32_t) t->posguid, TITYP_GUIDS, "");
-  if (t->docstringoffs != -1)
-    tb->docstr = TI_get_typ_name (&tl->ti2_typs, (uint32_t) t->docstringoffs, TITYP_STR, "");
-  if (t->oCustData != -1)
-    tb->custData = TI_get_typ_name (&tl->ti2_typs, (uint32_t) t->oCustData,
+  如果 (t->posguid != -1)
+    tb->guid = 类型信息取类型名 (&tl->ti2_typs, (uint32_t) t->posguid, TITYP_GUIDS, "");
+  如果 (t->docstringoffs != -1)
+    tb->docstr = 类型信息取类型名 (&tl->ti2_typs, (uint32_t) t->docstringoffs, TITYP_STR, "");
+  如果 (t->oCustData != -1)
+    tb->custData = 类型信息取类型名 (&tl->ti2_typs, (uint32_t) t->oCustData,
       TITYP_CUSTOMDATA, "");
   tb->version = t->version;
-  if (t->datatype1 != -1)
+  如果 (t->datatype1 != -1)
     {
-      switch (tb->kind)
+      开关 (tb->kind)
       {
-      case TKIND_COCLASS:
+      情况 TKIND_COCLASS:
 	tb->dataType =
-	  TI_get_typ_name (&tl->ti2_typs, (uint32_t) t->datatype1, TITYP_REF, "");
-	break;
-      case TKIND_MODULE:
+	  类型信息取类型名 (&tl->ti2_typs, (uint32_t) t->datatype1, TITYP_REF, "");
+	中断;
+      情况 TKIND_MODULE:
 	tb->dataType =
-	  TI_get_typ_name (&tl->ti2_typs, (uint32_t) t->datatype1, TITYP_STR, "");
-	break;
-      case TKIND_INTERFACE:
-      case TKIND_DISPATCH:
+	  类型信息取类型名 (&tl->ti2_typs, (uint32_t) t->datatype1, TITYP_STR, "");
+	中断;
+      情况 TKIND_INTERFACE:
+      情况 TKIND_DISPATCH:
 	tb->dataType =
-	  getTypeBOrImpRef (&tl->ti2_typs, (uint32_t) t->datatype1,"");
-	break;
-      default:
+	  取类型引用 (&tl->ti2_typs, (uint32_t) t->datatype1,"");
+	中断;
+      默认:
 	tb->dataType =
-	  TI_getVTorDref (&tl->ti2_typs, (uint32_t) t->datatype1, "", 0);
-	break;
+	  类型信息取VT或D引用 (&tl->ti2_typs, (uint32_t) t->datatype1, "", 0);
+	中断;
       }
     }
   tb->tib = t;
-  if (tb->cFuncs || tb->cVars)
+  如果 (tb->cFuncs || tb->cVars)
   {
     sMSFT_memblob *b = (sMSFT_memblob *) &dsrc[t->memoffset];
     uint32_t *doff = (uint32_t *) &b->dta[b->size];
@@ -200,12 +200,12 @@ fill_typb (sTI2TypLib *tl, sTI2TypeBase *tb, size_t off, unsigned char *dsrc, un
     size_t idx = 0;
     tb->mem.count = cf + cv;
     tb->mem.items = (sTI2TypeBaseMemItem *)
-      malloc ( sizeof (sTI2TypeBaseMemItem) * tb->mem.count);
-    memset (tb->mem.items, 0, sizeof (sTI2TypeBaseMemItem) * tb->mem.count);
-    while (offs < b->size)
+      malloc ( 大小 (sTI2TypeBaseMemItem) * tb->mem.count);
+    memset (tb->mem.items, 0, 大小 (sTI2TypeBaseMemItem) * tb->mem.count);
+    当 (offs < b->size)
     {
       tb->mem.items[idx].mem = &b->dta[offs];
-      if (cf > 0)
+      如果 (cf > 0)
       {
 	sMSFT_FuncParam *params;
 	sMSFT_func *func;
@@ -216,7 +216,7 @@ fill_typb (sTI2TypLib *tl, sTI2TypeBase *tb, size_t off, unsigned char *dsrc, un
 	params = (sMSFT_FuncParam *) &b->dta[offs + oVars];
 	pData = func->data;
 	pCustomData = NULL;
-	if (func->f.hasParamDefValue)
+	如果 (func->f.hasParamDefValue)
 	  pCustomData = (uint32_t *) &b->dta[offs + oVars-func->nrArgs*4];
 	tb->mem.items[idx].customData = pCustomData;
 	tb->mem.items[idx].funcParam = params;
@@ -226,14 +226,14 @@ fill_typb (sTI2TypLib *tl, sTI2TypeBase *tb, size_t off, unsigned char *dsrc, un
 	offs += func->rlen;
 	--cf;
       }
-      else if (cv > 0)
+      否则 如果 (cv > 0)
       {
 	sMSFT_var *var = (sMSFT_var *) &b->dta[offs];
 	offs += var->rlen;
 	tb->mem.items[idx].extData = doff;
 	tb->mem.items[idx].max = tb->mem.count;
       }
-      else
+      否则
 	abort ();
       doff++;
       idx++;
@@ -241,52 +241,52 @@ fill_typb (sTI2TypLib *tl, sTI2TypeBase *tb, size_t off, unsigned char *dsrc, un
   }
 }
 
-static void
-TI2_update_config (sTI2TypLib *tl, const char *orgfname)
+静态 空
+更新配置 (sTI2TypLib *tl, 常量 字符 *orgfname)
 {
   size_t no = tl->nr_typinfos;
   size_t i;
-  char *tlbname;
-  char *sec = NULL;
+  字符 *tlbname;
+  字符 *sec = NULL;
 
-  genidl_add_lib (tl->name);
-  sec = (char *) malloc (strlen (orgfname) + 5);
+  添加库 (tl->name);
+  sec = (字符 *) malloc (strlen (orgfname) + 5);
   /* Do we have a .tlb input file? If so add alias of name.  */
   strcpy (sec, orgfname);
-  if (strrchr (sec, '.') != NULL)
+  如果 (strrchr (sec, '.') != NULL)
     {
-      if (strcmp (strrchr (sec, '.'), ".tlb") != 0)
+      如果 (strcmp (strrchr (sec, '.'), ".tlb") != 0)
         strcpy (strrchr (sec, '.'), ".tlb");
     }
-  else
+  否则
     {
       strcat (sec, ".tlb");
     }
-  genidl_add_lib_alias (sec, tl->name);
+  添加库别名 (sec, tl->name);
   free (sec);
 
   /* We remove possibly old items.  */
-  genidl_del_lib_item (tl->name);
-  if (!no && tl->ti2_typs.buc[TITYP_NAME].count != 0
+  删除库条目 (tl->name);
+  如果 (!no && tl->ti2_typs.buc[TITYP_NAME].count != 0
       && tl->ti2_typs.buc[TITYP_GUIDS].count != 0)
-    return;
-  tlbname = (char *) malloc (strlen ("TypeD_") + 8 + 1);
+    返回;
+  tlbname = (字符 *) malloc (strlen ("TypeD_") + 8 + 1);
   *tlbname = 0;
 
-  for (i = 0;i < no; i++)
+  循环 (i = 0;i < no; i++)
     {
       /* uint32_t mem = tl->ti2_typs.buc[TITYP_TYPINFO_NAMES].arr[i]->memid; */
-      char *name = tl->ti2_typs.buc[TITYP_TYPINFO_NAMES].arr[i]->name;
+      字符 *name = tl->ti2_typs.buc[TITYP_TYPINFO_NAMES].arr[i]->name;
       /* sprintf (tlbname, "TypeB_%x", mem); */
-      sprintf (tlbname, "TypeB_%x", (unsigned int) i);
-      genidl_add_lib_item (tl->name, tlbname, name);
+      sprintf (tlbname, "TypeB_%x", (无符号 整数) i);
+      添加库条目 (tl->name, tlbname, name);
 
-      if (tl->typb[i].guid)
+      如果 (tl->typb[i].guid)
         {
-	  char *hp = strdup (tl->typb[i].guid + 1);
-	  if (strrchr (hp, '\"') != NULL)
+	  字符 *hp = strdup (tl->typb[i].guid + 1);
+	  如果 (strrchr (hp, '\"') != NULL)
 	    * strrchr (hp, '\"') = 0;
-	  genidl_add_lib_item (tl->name, hp, name);
+	  添加库条目 (tl->name, hp, name);
 	  free (hp);
         }
       /*if (tl->typb[i].tib->NameOffset != -1)
@@ -298,79 +298,79 @@ TI2_update_config (sTI2TypLib *tl, const char *orgfname)
   free (tlbname);
 }
 
-static int
-printVersion (FILE *fp, uint32_t version, int befirst, int befirstret, const char *prefix)
+静态 整数
+打印版本 (FILE *fp, uint32_t version, 整数 befirst, 整数 befirstret, 常量 字符 *prefix)
 {
-  if (befirst == 0)
+  如果 (befirst == 0)
     fprintf (fp, ",\n%s  ", prefix);
-  else if (befirst == -1)
+  否则 如果 (befirst == -1)
     fprintf (fp, ", ");
-  else if (befirstret == 0)
+  否则 如果 (befirstret == 0)
     fprintf (fp, "%s  ", prefix);
   fprintf (fp,"version(%d.%d)", version & 0xffff, (version>>16) & 0xffff);
-  return befirstret;
+  返回 befirstret;
 }
 
-static int
-print_flagsstring (FILE *fp, const char *attr, int befirst, int befirstret, const char *prefix)
+静态 整数
+打印标志串 (FILE *fp, 常量 字符 *attr, 整数 befirst, 整数 befirstret, 常量 字符 *prefix)
 {
-  if (befirst == 0)
+  如果 (befirst == 0)
     fprintf (fp, ",\n%s  ", prefix);
-  else if (befirst == -1)
+  否则 如果 (befirst == -1)
     fprintf (fp, ", ");
-  else if (befirstret == 0)
+  否则 如果 (befirstret == 0)
     fprintf (fp, "%s  ", prefix);
   fprintf (fp, "%s", attr);
-  return befirstret;
+  返回 befirstret;
 }
 
-static int
-printString (FILE *fp, const char *name, const char *str, int befirst, int befirstret, const char *prefix)
+静态 整数
+打印字符串 (FILE *fp, 常量 字符 *name, 常量 字符 *str, 整数 befirst, 整数 befirstret, 常量 字符 *prefix)
 {
-  if (befirst == 0)
+  如果 (befirst == 0)
     fprintf (fp, ",\n%s  ", prefix);
-  else if (befirst == -1)
+  否则 如果 (befirst == -1)
     fprintf (fp, ", ");
-  else if (befirstret == 0)
+  否则 如果 (befirstret == 0)
     fprintf (fp, "%s  ", prefix);
-  if (!str) str = "";
-  if (*str != '"')
+  如果 (!str) str = "";
+  如果 (*str != '"')
     fprintf (fp, "%s(\"%s\")", name, str);
-  else
+  否则
     fprintf (fp, "%s(%s)", name, str);
-  return befirstret;
+  返回 befirstret;
 }
 
-static int
-printUuid (FILE *fp, char *str,int befirst,int befirstret, const char *prefix)
+静态 整数
+打印UUID (FILE *fp, 字符 *str,整数 befirst,整数 befirstret, 常量 字符 *prefix)
 {
-  if (befirst == 0)
+  如果 (befirst == 0)
     fprintf (fp, ",\n%prefix  ", prefix);
-  else if (befirst == -1)
+  否则 如果 (befirst == -1)
     fprintf (fp, ", ");
-  else if (befirstret == 0)
+  否则 如果 (befirstret == 0)
     fprintf (fp, "%s  ", prefix);
-  if (!str || (str[0] == '"' && str[1]=='"'))
+  如果 (!str || (str[0] == '"' && str[1]=='"'))
     fprintf (fp, "uuid(00000000-0000-0000-0000-000000000000)");
-  else if (*str != '"')
+  否则 如果 (*str != '"')
     {
       fprintf (fp, "uuid(%s)", str);
     }
-  else
+  否则
     {
       str++;
       fprintf (fp, "uuid(");
-      while (*str != 0 && *str != '"')
+      当 (*str != 0 && *str != '"')
 	{
 	  fputc (*str,fp);
 	  ++str;
 	}
       fprintf (fp, ")");
     }
-  return befirstret;
+  返回 befirstret;
 }
 
-static const char *varflags[32] = {
+静态 常量 字符 *varflags[32] = {
   "readonly", "source", "bindable", "requestedit",
   "displaybind", "defaultbind", "hidden", "restricted",
   "defaultcollelem", "uidefault", "nonbrowsable", "replaceable",
@@ -381,7 +381,7 @@ static const char *varflags[32] = {
   "VARFLAG_10000000","VARFLAG_20000000","VARFLAG_40000000","VARFLAG_80000000"
 };
 
-static const char *funcflags[32] =
+静态 常量 字符 *funcflags[32] =
 {
   "restricted", "source", "bindable", "requestedit",
   "displaybind", "defaultbind", "hidden", "uselasterror",
@@ -393,7 +393,7 @@ static const char *funcflags[32] =
   "FUNCFLAG_10000000","FUNCFLAG_20000000","FUNCFLAG_40000000","FUNCFLAG_80000000"
 };
 
-static const char *typb_flags[32] = {
+静态 常量 字符 *typb_flags[32] = {
   "appobject", "cancreate", "licensed", "predeclid",
   "hidden", "control", "dual", "nonextensible",
   "oleautomation", "restricted", "aggregatable", "replaceable",
@@ -404,7 +404,7 @@ static const char *typb_flags[32] = {
   "TYPEFLAG_10000000","TYPEFLAG_20000000","TYPEFLAG_40000000","TYPEFLAG_80000000"
 };
 
-static const char *param_flags[32] = {
+静态 常量 字符 *param_flags[32] = {
   "in", "out", "lcid", "retval",
   "opt", "\0hasdefault", "hascustomdata", "PARAMFLAG_80",
   "PARAMFLAG_100","PARAMFLAG_200","PARAMFLAG_400","PARAMFLAG_800",
@@ -415,16 +415,16 @@ static const char *param_flags[32] = {
   "PARAMFLAG_10000000","PARAMFLAG_20000000","PARAMFLAG_40000000","PARAMFLAG_80000000"
 };
 
-static void
-printArgFlags (FILE *fp, uint32_t aflags)
+静态 空
+打印参数标志 (FILE *fp, uint32_t aflags)
 {
-  int idx = 0, befirst = 1;
-  if (!aflags || (aflags & ~PARAMFLAG_FHASDEFAULT)==0)
-    return;
+  整数 idx = 0, befirst = 1;
+  如果 (!aflags || (aflags & ~PARAMFLAG_FHASDEFAULT)==0)
+    返回;
   fprintf (fp, "[");
-  while (aflags != 0 && idx < 32)
+  当 (aflags != 0 && idx < 32)
   {
-    if ((aflags & 1)!=0 && param_flags[idx][0] != 0)
+    如果 ((aflags & 1)!=0 && param_flags[idx][0] != 0)
     {
       fprintf (fp, "%s%s", befirst ? "" : " ", param_flags[idx]);
       befirst = 0;
@@ -435,84 +435,84 @@ printArgFlags (FILE *fp, uint32_t aflags)
   fprintf (fp, "] ");
 }
 
-static void
-print_typb_options (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, const char *prefix, const char *dllname)
+静态 空
+打印类型库选项 (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, 常量 字符 *prefix, 常量 字符 *dllname)
 {
-  int befirst = 1;
+  整数 befirst = 1;
   uint32_t flags = tb->flags, idx = 0;
 
-  if (tl)
+  如果 (tl)
     befirst = 1;
-  if (!tb)
-    return;
-  if (tb->flags == 0 && tb->docstr == NULL && tb->guid == NULL
+  如果 (!tb)
+    返回;
+  如果 (tb->flags == 0 && tb->docstr == NULL && tb->guid == NULL
     && tb->version == 0 && dllname == NULL)
-    return;
+    返回;
   fprintf (fp, "%s[\n", prefix);
-  if (tb->guid != NULL)
-    befirst = printUuid (fp, tb->guid,befirst, 0, prefix);
-  if (tb->version != 0)
-    befirst = printVersion (fp, tb->version, befirst, 0, prefix);
-  if (tb->docstr)
-    befirst = printString (fp, "helpstring", tb->docstr, befirst, 0, prefix);
-  while (flags != 0 && idx != 32)
+  如果 (tb->guid != NULL)
+    befirst = 打印UUID (fp, tb->guid,befirst, 0, prefix);
+  如果 (tb->version != 0)
+    befirst = 打印版本 (fp, tb->version, befirst, 0, prefix);
+  如果 (tb->docstr)
+    befirst = 打印字符串 (fp, "helpstring", tb->docstr, befirst, 0, prefix);
+  当 (flags != 0 && idx != 32)
   {
-    if ((flags & 1) != 0 && typb_flags[idx][0] != 0)
-      befirst = print_flagsstring (fp, typb_flags[idx], befirst, 0, prefix);
+    如果 ((flags & 1) != 0 && typb_flags[idx][0] != 0)
+      befirst = 打印标志串 (fp, typb_flags[idx], befirst, 0, prefix);
     flags >>= 1; idx++;
   }
-  if (dllname)
-    befirst = printString (fp, "dllname", dllname, befirst, 0, prefix);
-  if (befirst != 1)
+  如果 (dllname)
+    befirst = 打印字符串 (fp, "dllname", dllname, befirst, 0, prefix);
+  如果 (befirst != 1)
     fprintf (fp, "\n");
   fprintf (fp, "%s]\n", prefix);
 }
 
-static void
-TI2_typlib_imports (FILE *fp, sTI2TypLib *tl, const char *prefix)
+静态 空
+类型库导入 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix)
 {
   size_t i;
   sTITypsHash *th = &tl->ti2_typs.buc[TITYP_IMP];
-  for (i = 0;i < th->count; i++)
+  循环 (i = 0;i < th->count; i++)
     {
       fprintf (fp, "%simportlib(\"%s\");\n", prefix, th->arr[i]->name);
     }
-  if (i != 0)
+  如果 (i != 0)
     fprintf (fp, "\n");
 }
 
-static char *mk_guard (const char *name, const char *addition)
+静态 字符 *创建守卫名 (常量 字符 *name, 常量 字符 *addition)
 {
-  char *r, *h;
+  字符 *r, *h;
   size_t len;
-  if (!addition)
+  如果 (!addition)
     addition = "";
   len = strlen (name) + strlen (addition) + 1 + strlen ("__");
-  r = (char *) malloc (len);
+  r = (字符 *) malloc (len);
   sprintf (r, "__%s%s", name, addition);
   h = r;
-  while (*h != 0)
+  当 (*h != 0)
     {
-      if (*h >= 'a' && *h <= 'z')
+      如果 (*h >= 'a' && *h <= 'z')
       {
         h[0] -= 'a';
         h[0] += 'A';
       }
-      else if (*h <= 0x20)
+      否则 如果 (*h <= 0x20)
         *h = '_';
       h++;
     }
-  return r;
+  返回 r;
 }
 
-static void
-TI2_typlib_forward_declare (FILE *fp, sTI2TypLib *tl, int behdr)
+静态 空
+类型库前置声明 (FILE *fp, sTI2TypLib *tl, 整数 behdr)
 {
   size_t i;
-  char *guard = NULL;
-  int befirst;
+  字符 *guard = NULL;
+  整数 befirst;
   befirst = 1;
-  if (!behdr)
+  如果 (!behdr)
   {
     /*
     fprintf (fp, "/ * Typedef definitions of basic types.  * /\n"
@@ -529,621 +529,621 @@ TI2_typlib_forward_declare (FILE *fp, sTI2TypLib *tl, int behdr)
       "typedef struct _CY CY;\n");
     */
   }
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_INTERFACE)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_INTERFACE)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "/* Interface forward declarations.  */\n");
 	  befirst = 0;
 	}
-      if (behdr)
-        guard = mk_guard (tl->typb[i].name, "_FORWARDER_DEFINED");
-      if (guard && *guard != 0)
+      如果 (behdr)
+        guard = 创建守卫名 (tl->typb[i].name, "_FORWARDER_DEFINED");
+      如果 (guard && *guard != 0)
         fprintf (fp, "#ifndef %s\n#define %s\n", guard, guard);
       fprintf (fp, "%s;\n", tl->typb[i].name);
-      if (guard)
+      如果 (guard)
         {
-	  if (*guard != 0)
+	  如果 (*guard != 0)
 	    fprintf (fp,"#endif /* %s */\n\n", guard);
 	  free (guard);
 	  guard = NULL;
         }
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      char *hn;
-      if (tl->typb[i].kind != TKIND_RECORD)
-	continue;
-      if (befirst)
+      字符 *hn;
+      如果 (tl->typb[i].kind != TKIND_RECORD)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "/* Structure forward declarations.  */\n");
 	  befirst = 0;
 	}
-      if (behdr)
-        guard = mk_guard (tl->typb[i].name, "_FORWARDER_DEFINED");
-      if (guard && *guard != 0)
+      如果 (behdr)
+        guard = 创建守卫名 (tl->typb[i].name, "_FORWARDER_DEFINED");
+      如果 (guard && *guard != 0)
         fprintf (fp, "#ifndef %s\n#define %s\n", guard, guard);
-      if ((hn = strchr (tl->typb[i].name, ' ')) == NULL)
+      如果 ((hn = strchr (tl->typb[i].name, ' ')) == NULL)
         hn = tl->typb[i].name;
-      else hn++;
+      否则 hn++;
       fprintf (fp, "typedef %s %s;\n", tl->typb[i].name, hn);
-      if (guard)
+      如果 (guard)
         {
-	  if (*guard != 0)
+	  如果 (*guard != 0)
 	    fprintf (fp,"#endif /* %s */\n\n", guard);
 	  free (guard);
 	  guard = NULL;
         }
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      char *hn;
-      if (tl->typb[i].kind != TKIND_UNION)
-	continue;
-      if (befirst)
+      字符 *hn;
+      如果 (tl->typb[i].kind != TKIND_UNION)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "/* Union record forward declarations.  */\n");
 	  befirst = 0;
 	}
-      if (behdr)
-        guard = mk_guard (tl->typb[i].name, "_FORWARDER_DEFINED");
-      if (guard && *guard != 0)
+      如果 (behdr)
+        guard = 创建守卫名 (tl->typb[i].name, "_FORWARDER_DEFINED");
+      如果 (guard && *guard != 0)
         fprintf (fp, "#ifndef %s\n#define %s\n", guard, guard);
-      if ((hn = strchr (tl->typb[i].name, ' ')) == NULL)
+      如果 ((hn = strchr (tl->typb[i].name, ' ')) == NULL)
         hn = tl->typb[i].name;
-      else hn++;
+      否则 hn++;
       fprintf (fp, "typedef %s %s;\n", tl->typb[i].name, hn);
-      if (guard)
+      如果 (guard)
         {
-	  if (*guard != 0)
+	  如果 (*guard != 0)
 	    fprintf (fp,"#endif /* %s */\n\n", guard);
 	  free (guard);
 	  guard = NULL;
         }
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_DISPATCH)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_DISPATCH)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "/* Dispatch record forward declarations.  */\n");
 	  befirst = 0;
 	}
-      if (behdr)
-        guard = mk_guard (tl->typb[i].name, "_FORWARDER_DEFINED");
-      if (guard && *guard != 0)
+      如果 (behdr)
+        guard = 创建守卫名 (tl->typb[i].name, "_FORWARDER_DEFINED");
+      如果 (guard && *guard != 0)
         fprintf (fp, "#ifndef %s\n#define %s\n", guard, guard);
       fprintf (fp, "%s;\n", tl->typb[i].name);
-      if (guard)
+      如果 (guard)
         {
-	  if (*guard != 0)
+	  如果 (*guard != 0)
 	    fprintf (fp,"#endif /* %s */\n\n", guard);
 	  free (guard);
 	  guard = NULL;
         }
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_COCLASS)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_COCLASS)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "/* Coclass record forward declarations.  */\n");
 	  befirst = 0;
 	}
-      if (behdr)
-        guard = mk_guard (tl->typb[i].name, "_FORWARDER_DEFINED");
-      if (guard && *guard != 0)
+      如果 (behdr)
+        guard = 创建守卫名 (tl->typb[i].name, "_FORWARDER_DEFINED");
+      如果 (guard && *guard != 0)
         fprintf (fp, "#ifndef %s\n#define %s\n", guard, guard);
       fprintf (fp, "%s;\n", tl->typb[i].name);
-      if (guard)
+      如果 (guard)
         {
-	  if (*guard != 0)
+	  如果 (*guard != 0)
 	    fprintf (fp,"#endif /* %s */\n\n", guard);
 	  free (guard);
 	  guard = NULL;
         }
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
-TI2_typlib_typedefs (FILE *fp, sTI2TypLib *tl, const char *prefix, int behdr)
+静态 空
+类型库类型定义 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix, 整数 behdr)
 {
-  char *guard = NULL;
+  字符 *guard = NULL;
   size_t i;
-  int befirst;
+  整数 befirst;
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_ALIAS)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_ALIAS)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "%s/* Type definitions.  */\n", prefix);
 	  befirst = 0;
 	}
-      if (!behdr)
-        print_typb_options (fp,tl, &tl->typb[i],prefix, NULL);
-      if (behdr)
-        guard = mk_guard (tl->typb[i].name, "_TYPEDEF_DEFINED");
-      if (guard && *guard != 0)
+      如果 (!behdr)
+        打印类型库选项 (fp,tl, &tl->typb[i],prefix, NULL);
+      如果 (behdr)
+        guard = 创建守卫名 (tl->typb[i].name, "_TYPEDEF_DEFINED");
+      如果 (guard && *guard != 0)
         fprintf (fp, "#ifndef %s\n#define %s\n", guard, guard);
       fprintf (fp, "%stypedef %s %s;\n", prefix,
 	(tl->typb[i].dataType ? tl->typb[i].dataType : "<unknown>"),
 	tl->typb[i].name);
-      if (guard)
+      如果 (guard)
         {
-	  if (*guard != 0)
+	  如果 (*guard != 0)
 	    fprintf (fp,"#endif /* %s */\n\n", guard);
 	  free (guard);
 	  guard = NULL;
         }
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
-TI2_typlib_enumerations (FILE *fp, sTI2TypLib *tl, const char *prefix, int behdr)
+静态 空
+类型库枚举 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix, 整数 behdr)
 {
-  char *guard = NULL;
+  字符 *guard = NULL;
   size_t i;
-  int befirst;
+  整数 befirst;
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_ENUM)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_ENUM)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "%s/* Enumeration declarations.  */\n", prefix);
 	  befirst = 0;
 	}
-      if (!behdr)
-        print_typb_options (fp,tl, &tl->typb[i],prefix, NULL);
-      if (behdr)
-        guard = mk_guard (tl->typb[i].name, "_DEFINED");
-      if (guard && *guard != 0)
+      如果 (!behdr)
+        打印类型库选项 (fp,tl, &tl->typb[i],prefix, NULL);
+      如果 (behdr)
+        guard = 创建守卫名 (tl->typb[i].name, "_DEFINED");
+      如果 (guard && *guard != 0)
         fprintf (fp, "#ifndef %s\n#define %s\n", guard, guard);
       fprintf (fp, "%s%s\n", prefix, tl->typb[i].name);
       fprintf (fp, "%s{\n", prefix);
-      printEnum (fp, tl, &tl->typb[i], prefix);
+      打印枚举 (fp, tl, &tl->typb[i], prefix);
       fprintf (fp, "%s};\n", prefix);
-      if (guard)
+      如果 (guard)
       {
-	if (*guard != 0)
+	如果 (*guard != 0)
 	  fprintf (fp, "#endif /* %s */\n\n", guard);
 	  free (guard);
 	  guard = NULL;
       }
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
-TI2_typlib_dispinterface_hdr (FILE *fp, sTI2TypLib *tl, const char *prefix)
+静态 空
+类型库调度接口头 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix)
 {
   size_t i;
-  int befirst;
+  整数 befirst;
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_DISPATCH)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_DISPATCH)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "%s/* Dispatch interface declarations.  */\n", prefix);
 	  befirst = 0;
 	}
       //print_typb_options (fp,tl, &tl->typb[i],prefix, NULL);
       fprintf (fp, "%s%s", prefix, tl->typb[i].name);
-      if (tl->typb[i].dataType != NULL)
+      如果 (tl->typb[i].dataType != NULL)
       {
-	char *h = tl->typb[i].dataType;
-	if (strchr (h, ' ')!=NULL)
+	字符 *h = tl->typb[i].dataType;
+	如果 (strchr (h, ' ')!=NULL)
 	  h = strchr (h, ' ') + 1;
 	fprintf (fp, " : %s", h);
       }
       fprintf (fp, "\n");
       fprintf (fp, "%s{\n", prefix);
-      printInterfaceFuncVars (fp, tl, &tl->typb[i], prefix);
+      打印接口函数变量 (fp, tl, &tl->typb[i], prefix);
       fprintf (fp, "%s};\n", prefix);
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
-TI2_typlib_dispinterface (FILE *fp, sTI2TypLib *tl, const char *prefix)
+静态 空
+类型库调度接口 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix)
 {
   size_t i;
-  int befirst;
+  整数 befirst;
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_DISPATCH)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_DISPATCH)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "%s/* Dispatch interface declarations.  */\n", prefix);
 	  befirst = 0;
 	}
-      print_typb_options (fp,tl, &tl->typb[i],prefix, NULL);
+      打印类型库选项 (fp,tl, &tl->typb[i],prefix, NULL);
       fprintf (fp, "%s%s", prefix, tl->typb[i].name);
-      if (tl->typb[i].dataType != NULL)
+      如果 (tl->typb[i].dataType != NULL)
       {
-	char *h = tl->typb[i].dataType;
-	if (strchr (h, ' ')!=NULL)
+	字符 *h = tl->typb[i].dataType;
+	如果 (strchr (h, ' ')!=NULL)
 	  h = strchr (h, ' ') + 1;
 	fprintf (fp, " : %s", h);
       }
       fprintf (fp, "\n");
       fprintf (fp, "%s{\n", prefix);
-      printInterfaceFuncVars (fp, tl, &tl->typb[i], prefix);
+      打印接口函数变量 (fp, tl, &tl->typb[i], prefix);
       fprintf (fp, "%s};\n", prefix);
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
-TI2_typlib_coclass_hdr (FILE *fp, sTI2TypLib *tl, const char *prefix, uint32_t tkind)
+静态 空
+类型库组件类头 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix, uint32_t tkind)
 {
   size_t i;
-  int befirst;
+  整数 befirst;
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != tkind)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != tkind)
+	继续;
+      如果 (befirst)
 	{
-	  if (tkind == TKIND_COCLASS)
+	  如果 (tkind == TKIND_COCLASS)
 	    fprintf (fp, "%s/* CoClass declarations.  */\n", prefix);
 	  befirst = 0;
 	}
       //print_typb_options (fp,tl,&tl->typb[i],prefix, NULL);
       fprintf (fp, "%s%s\n", prefix, tl->typb[i].name);
       fprintf (fp, "%s{\n", prefix);
-      if (tl->typb[i].tib->datatype1 != -1)
+      如果 (tl->typb[i].tib->datatype1 != -1)
       {
-	int offset_ref = tl->typb[i].tib->datatype1;
-	char *ifname;
+	整数 offset_ref = tl->typb[i].tib->datatype1;
+	字符 *ifname;
 	sTITyp *rtyp;
-	do {
-	  rtyp = TI_get_typ (&tl->ti2_typs, (uint32_t) offset_ref, TITYP_REF);
-	  ifname = TI_get_typ_name (&tl->ti2_typs, (uint32_t) offset_ref, TITYP_REF, "");
-	  offset_ref = (rtyp == NULL ? -1 : (int) rtyp->refmem);
-	  if (ifname)
+	做 {
+	  rtyp = 类型信息取类型 (&tl->ti2_typs, (uint32_t) offset_ref, TITYP_REF);
+	  ifname = 类型信息取类型名 (&tl->ti2_typs, (uint32_t) offset_ref, TITYP_REF, "");
+	  offset_ref = (rtyp == NULL ? -1 : (整数) rtyp->refmem);
+	  如果 (ifname)
 	    fprintf (fp, "%s  %s;\n",prefix,ifname);
-	} while (offset_ref != -1);
+	} 当 (offset_ref != -1);
 
       }
-      printInterfaceFuncVars (fp, tl, &tl->typb[i], prefix);
+      打印接口函数变量 (fp, tl, &tl->typb[i], prefix);
       fprintf (fp, "%s};\n", prefix);
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
-TI2_typlib_coclass (FILE *fp, sTI2TypLib *tl, const char *prefix)
+静态 空
+类型库组件类 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix)
 {
   size_t i;
-  int befirst;
+  整数 befirst;
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_COCLASS)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_COCLASS)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "%s/* CoClass declarations.  */\n", prefix);
 	  befirst = 0;
 	}
-      print_typb_options (fp,tl,&tl->typb[i],prefix, NULL);
+      打印类型库选项 (fp,tl,&tl->typb[i],prefix, NULL);
       fprintf (fp, "%s%s\n", prefix, tl->typb[i].name);
       fprintf (fp, "%s{\n", prefix);
-      if (tl->typb[i].tib->datatype1 != -1)
+      如果 (tl->typb[i].tib->datatype1 != -1)
       {
-	int offset_ref = tl->typb[i].tib->datatype1;
-	char *ifname;
+	整数 offset_ref = tl->typb[i].tib->datatype1;
+	字符 *ifname;
 	sTITyp *rtyp;
-	do {
-	  rtyp = TI_get_typ (&tl->ti2_typs, (uint32_t) offset_ref, TITYP_REF);
-	  ifname = TI_get_typ_name (&tl->ti2_typs, (uint32_t) offset_ref, TITYP_REF, "");
-	  offset_ref = (rtyp == NULL ? -1 : (int) rtyp->refmem);
-	  if (ifname)
+	做 {
+	  rtyp = 类型信息取类型 (&tl->ti2_typs, (uint32_t) offset_ref, TITYP_REF);
+	  ifname = 类型信息取类型名 (&tl->ti2_typs, (uint32_t) offset_ref, TITYP_REF, "");
+	  offset_ref = (rtyp == NULL ? -1 : (整数) rtyp->refmem);
+	  如果 (ifname)
 	    fprintf (fp, "%s  %s;\n",prefix,ifname);
-	} while (offset_ref != -1);
+	} 当 (offset_ref != -1);
 
       }
-      printInterfaceFuncVars (fp, tl, &tl->typb[i], prefix);
+      打印接口函数变量 (fp, tl, &tl->typb[i], prefix);
       fprintf (fp, "%s};\n", prefix);
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
-TI2_typlib_structures (FILE *fp, sTI2TypLib *tl, const char *prefix, int behdr)
+静态 空
+类型库结构 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix, 整数 behdr)
 {
-  char *guard = NULL;
+  字符 *guard = NULL;
   size_t i;
-  int befirst;
+  整数 befirst;
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_RECORD && tl->typb[i].kind != TKIND_UNION)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_RECORD && tl->typb[i].kind != TKIND_UNION)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "%s/* Structure/union declarations.  */\n", prefix);
 	  befirst = 0;
 	}
-      if (!behdr)
-        print_typb_options (fp,tl, &tl->typb[i],prefix, NULL);
-      if (behdr)
-        guard = mk_guard (tl->typb[i].name, "_DEFINED");
-      if (guard && *guard != 0)
+      如果 (!behdr)
+        打印类型库选项 (fp,tl, &tl->typb[i],prefix, NULL);
+      如果 (behdr)
+        guard = 创建守卫名 (tl->typb[i].name, "_DEFINED");
+      如果 (guard && *guard != 0)
         fprintf (fp, "#ifndef %s\n#define %s\n", guard, guard);
       fprintf (fp, "%s%s\n", prefix, tl->typb[i].name);
       fprintf (fp, "%s{\n", prefix);
-      printInterfaceFuncVars (fp, tl, &tl->typb[i], prefix);
+      打印接口函数变量 (fp, tl, &tl->typb[i], prefix);
       fprintf (fp, "%s};\n", prefix);
-      if (guard)
+      如果 (guard)
       {
-	if (*guard != 0)
+	如果 (*guard != 0)
 	  fprintf (fp, "#endif /* %s */\n\n", guard);
 	  free (guard);
 	  guard = NULL;
       }
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
-TI2_typlib_modules (FILE *fp, sTI2TypLib *tl, const char *prefix)
+静态 空
+类型库模块 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix)
 {
   size_t i;
-  int befirst;
+  整数 befirst;
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_MODULE)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_MODULE)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "%s/* Module declarations.  */\n", prefix);
 	  befirst = 0;
 	}
-      print_typb_options (fp,tl, &tl->typb[i],prefix, tl->typb[i].dataType);
+      打印类型库选项 (fp,tl, &tl->typb[i],prefix, tl->typb[i].dataType);
       fprintf (fp, "%s%s", prefix, tl->typb[i].name);
       fprintf (fp, "\n");
       fprintf (fp, "%s{\n", prefix);
-      printInterfaceFuncVars (fp, tl, &tl->typb[i], prefix);
+      打印接口函数变量 (fp, tl, &tl->typb[i], prefix);
       fprintf (fp, "%s};\n", prefix);
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
-printEnum (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, const char *prefix_)
+静态 空
+打印枚举 (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, 常量 字符 *prefix_)
 {
-  char *prefix;
+  字符 *prefix;
   size_t i;
-  if (!tl || !tb || (tb->cFuncs == 0 && tb->cVars == 0))
-    return;
-  prefix = (char *) malloc (strlen (prefix_) + 3);
+  如果 (!tl || !tb || (tb->cFuncs == 0 && tb->cVars == 0))
+    返回;
+  prefix = (字符 *) malloc (strlen (prefix_) + 3);
   memset (prefix,' ',strlen (prefix_) + 2);
   prefix[strlen (prefix_) + 2] = 0;
 
-  for (i = 0;i < tb->mem.count; i++)
+  循环 (i = 0;i < tb->mem.count; i++)
   {
-    char *name = NULL;
+    字符 *name = NULL;
     sTI2TypeBaseMemItem *mi = &tb->mem.items[i];
 
-    name = TI_get_typ_name (&tl->ti2_typs, mi->extData[mi->max], TITYP_NAME, "");
-    if (mi->beFunc)
+    name = 类型信息取类型名 (&tl->ti2_typs, mi->extData[mi->max], TITYP_NAME, "");
+    如果 (mi->beFunc)
     {
       abort ();
     }
-    else
+    否则
     {
       fprintf (fp, "%s%s = ", prefix, name);
-      printValue (fp, &tl->ti2_typs,mi->var->oValue);
+      打印值 (fp, &tl->ti2_typs,mi->var->oValue);
       fprintf (fp, "%s\n", ((i+1) != tb->mem.count ? "," : ""));
     }
-    if (name)
+    如果 (name)
       free (name);
   }
   free (prefix);
 }
 
-static void
-printInterfaceFuncVars (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, const char *prefix_)
+静态 空
+打印接口函数变量 (FILE *fp, sTI2TypLib *tl, sTI2TypeBase *tb, 常量 字符 *prefix_)
 {
   uint32_t defid;
-  char *prefix;
+  字符 *prefix;
   size_t i;
-  if (!tl || !tb || (tb->cFuncs == 0 && tb->cVars == 0))
-    return;
-  prefix = (char *) malloc (strlen (prefix_) + 3);
+  如果 (!tl || !tb || (tb->cFuncs == 0 && tb->cVars == 0))
+    返回;
+  prefix = (字符 *) malloc (strlen (prefix_) + 3);
   memset (prefix,' ',strlen (prefix_) + 2);
   prefix[strlen (prefix_) + 2] = 0;
 
-  switch (tb->kind)
+  开关 (tb->kind)
   {
-  case TKIND_UNION: case TKIND_RECORD:
-    defid = (uint32_t) 1073741824; break;
-  default:
-    defid = 0xfefefefe; break;
+  情况 TKIND_UNION: 情况 TKIND_RECORD:
+    defid = (uint32_t) 1073741824; 中断;
+  默认:
+    defid = 0xfefefefe; 中断;
   }
 
-  for (i = 0;i < tb->mem.count; i++)
+  循环 (i = 0;i < tb->mem.count; i++)
   {
-    char *name = NULL;
-    char *rtyp = NULL;
+    字符 *name = NULL;
+    字符 *rtyp = NULL;
     uint32_t id;
     sTI2TypeBaseMemItem *mi = &tb->mem.items[i];
 
-    name = TI_get_typ_name (&tl->ti2_typs, mi->extData[mi->max], TITYP_NAME, "");
+    name = 类型信息取类型名 (&tl->ti2_typs, mi->extData[mi->max], TITYP_NAME, "");
     id = mi->extData[0];
-    if (mi->beFunc)
+    如果 (mi->beFunc)
     {
-      const char *val = "";
+      常量 字符 *val = "";
       printFuncOption (fp, mi->func->flags, id, defid, mi->func->f.funcKind, &val, prefix,
 	mi->func->f.invokeKind);
-      rtyp = TI_getVTorDref (&tl->ti2_typs, mi->func->datatype, "", 0);
+      rtyp = 类型信息取VT或D引用 (&tl->ti2_typs, mi->func->datatype, "", 0);
       fprintf (fp, "%s%s%s %s %s (",
-	prefix, val, rtyp, getCallConvName(mi->func->f.callconv),
+	prefix, val, rtyp, 取调用约定名(mi->func->f.callconv),
 	name);
-      if (mi->func->nrArgs == 0)
+      如果 (mi->func->nrArgs == 0)
 	fprintf (fp, "void);\n");
-      else
+      否则
 	{
 	  uint16_t a;
 	  fprintf (fp, "\n");
-	  for (a = 0; a < mi->func->nrArgs;a++)
+	  循环 (a = 0; a < mi->func->nrArgs;a++)
 	  {
-	    char *aname = NULL;
-	    char *atyp = NULL;
-	    if (mi->funcParam[a].oName != -1)
-	      aname = TI_get_typ_name (&tl->ti2_typs, mi->funcParam[a].oName, TITYP_NAME, "");
-	    else
+	    字符 *aname = NULL;
+	    字符 *atyp = NULL;
+	    如果 (mi->funcParam[a].oName != -1)
+	      aname = 类型信息取类型名 (&tl->ti2_typs, mi->funcParam[a].oName, TITYP_NAME, "");
+	    否则
 	      {
 	        /* We have to generate an name for this argument. */
-	        aname = (char *) malloc (128);
+	        aname = (字符 *) malloc (128);
 	        sprintf (aname, "argNo%u", (uint32_t) a + 1);
 	      }
-	    atyp = TI_getVTorDref (&tl->ti2_typs, mi->funcParam[a].dataType, aname, 0);
+	    atyp = 类型信息取VT或D引用 (&tl->ti2_typs, mi->funcParam[a].dataType, aname, 0);
 	    fprintf (fp, "%s  ", prefix);
-	    printArgFlags (fp, mi->funcParam[a].flags);
+	    打印参数标志 (fp, mi->funcParam[a].flags);
 	    fprintf (fp, "%s", atyp);
 	    free (atyp);
 	    free (aname);
-	    if (mi->customData && (mi->funcParam[a].flags & PARAMFLAG_FHASDEFAULT) != 0)
+	    如果 (mi->customData && (mi->funcParam[a].flags & PARAMFLAG_FHASDEFAULT) != 0)
 	    {
 	      fprintf (fp," = ");
-	      printValue (fp, &tl->ti2_typs,mi->customData[a]);
+	      打印值 (fp, &tl->ti2_typs,mi->customData[a]);
 	    }
-	    if ((a + 1) != mi->func->nrArgs)
+	    如果 ((a + 1) != mi->func->nrArgs)
 	      fprintf (fp, ",");
 	    fprintf (fp, "\n");
 	  }
 	  fprintf (fp, "%s);\n", prefix);
 	}
     }
-    else
+    否则
     {
-      const char *val = "";
+      常量 字符 *val = "";
       printVarOption (fp, mi->var->flags, id, defid, mi->var->varKind, &val, prefix);
-      rtyp = TI_getVTorDref (&tl->ti2_typs, mi->var->datatype, name, 0);
+      rtyp = 类型信息取VT或D引用 (&tl->ti2_typs, mi->var->datatype, name, 0);
       fprintf (fp, "%s%s%s", prefix, val, rtyp);
-      if ((tb->kind == TKIND_DISPATCH || tb->kind == TKIND_INTERFACE) && mi->var->oValue != 0)
+      如果 ((tb->kind == TKIND_DISPATCH || tb->kind == TKIND_INTERFACE) && mi->var->oValue != 0)
       {
 	fprintf (fp," = %d", mi->var->oValue);
       }
-      else if (tb->kind != TKIND_RECORD && tb->kind != TKIND_UNION
+      否则 如果 (tb->kind != TKIND_RECORD && tb->kind != TKIND_UNION
         && !(tb->kind == TKIND_DISPATCH || tb->kind == TKIND_INTERFACE)
 	&& (uint32_t) mi->var->oValue != (uint32_t) -1)
         {
 	  fprintf (fp," = ");
-	  printValue (fp, &tl->ti2_typs,mi->var->oValue);
+	  打印值 (fp, &tl->ti2_typs,mi->var->oValue);
         }
       fprintf (fp, ";\n");
     }
-    if (rtyp)
+    如果 (rtyp)
       free (rtyp);
-    if (name)
+    如果 (name)
       free (name);
     defid = id + 1;
   }
   free (prefix);
 }
 
-static void
-TI2_typlib_interfaces (FILE *fp, sTI2TypLib *tl, const char *prefix)
+静态 空
+类型库接口 (FILE *fp, sTI2TypLib *tl, 常量 字符 *prefix)
 {
   size_t i;
-  int befirst;
+  整数 befirst;
   befirst = 1;
-  for (i=0;i<tl->nr_typinfos;i++)
+  循环 (i=0;i<tl->nr_typinfos;i++)
     {
-      if (tl->typb[i].kind != TKIND_INTERFACE)
-	continue;
-      if (befirst)
+      如果 (tl->typb[i].kind != TKIND_INTERFACE)
+	继续;
+      如果 (befirst)
 	{
 	  fprintf (fp, "%s/* Interface declarations.  */\n", prefix);
 	  befirst = 0;
 	}
-      print_typb_options (fp,tl, &tl->typb[i],prefix, NULL);
+      打印类型库选项 (fp,tl, &tl->typb[i],prefix, NULL);
       fprintf (fp, "%s%s", prefix, tl->typb[i].name);
-      if (tl->typb[i].dataType != NULL)
+      如果 (tl->typb[i].dataType != NULL)
       {
-	char *h = tl->typb[i].dataType;
-	if (strchr (h, ' ')!=NULL)
+	字符 *h = tl->typb[i].dataType;
+	如果 (strchr (h, ' ')!=NULL)
 	  h = strchr (h, ' ') + 1;
 	fprintf (fp, " : %s", h);
       }
       fprintf (fp, "\n");
       fprintf (fp, "%s{\n", prefix);
-      printInterfaceFuncVars (fp, tl, &tl->typb[i], prefix);
+      打印接口函数变量 (fp, tl, &tl->typb[i], prefix);
       fprintf (fp, "%s};\n", prefix);
     }
-  if (!befirst)
+  如果 (!befirst)
     fprintf (fp, "\n");
 }
 
-static void
+静态 空
 printVarOption (FILE *fp, uint32_t flags, uint32_t id, uint32_t defid,
-		uint32_t varKind, const char **varPrefix,
-		const char *prefix)
+		uint32_t varKind, 常量 字符 **varPrefix,
+		常量 字符 *prefix)
 {
-  int befirst = 1,idx = 0;
+  整数 befirst = 1,idx = 0;
 
-  switch (varKind) {
-  case VARKIND_PERINSTANCE: break;
-  case VARKIND_STATIC: *varPrefix = "static "; break;
-  case VARKIND_CONST: *varPrefix = "CONST "; break;
-  case VARKIND_DISPATCH: break;
+  开关 (varKind) {
+  情况 VARKIND_PERINSTANCE: 中断;
+  情况 VARKIND_STATIC: *varPrefix = "static "; 中断;
+  情况 VARKIND_CONST: *varPrefix = "CONST "; 中断;
+  情况 VARKIND_DISPATCH: 中断;
   }
-  if (id == defid && flags == 0)
-    return;
+  如果 (id == defid && flags == 0)
+    返回;
   fprintf (fp, "%s[", prefix);
-  if (id != defid)
+  如果 (id != defid)
   {
-    if (id < 0x100)
+    如果 (id < 0x100)
       fprintf (fp, "id(%u)", id);
-    else
+    否则
       fprintf (fp, "id(0x%x)", id);
     befirst=0;
   }
-  while (flags != 0)
+  当 (flags != 0)
   {
-    if ((flags & 1)!=0 && varflags[idx][0]!=0)
+    如果 ((flags & 1)!=0 && varflags[idx][0]!=0)
     {
-      if (!befirst) fprintf (fp, ", ");
+      如果 (!befirst) fprintf (fp, ", ");
       befirst = 0;
       fprintf (fp, "%s", varflags[idx]);
     }
@@ -1152,61 +1152,61 @@ printVarOption (FILE *fp, uint32_t flags, uint32_t id, uint32_t defid,
   fprintf (fp, "]\n");
 }
 
-static void
+静态 空
 printFuncOption (FILE *fp, uint32_t flags, uint32_t id, uint32_t defid,
-		 uint32_t funcKind, const char **fctPrefix, const char *prefix,
+		 uint32_t funcKind, 常量 字符 **fctPrefix, 常量 字符 *prefix,
 		 uint32_t invokeKind)
 {
-  int befirst = 1, idx = 0;
-  const char *invoke = "";
-  switch (funcKind)
+  整数 befirst = 1, idx = 0;
+  常量 字符 *invoke = "";
+  开关 (funcKind)
   {
-  case FUNCTKIND_VIRTUAL: *fctPrefix = "virtual "; break;
-  case FUNCTKIND_PUREVIRTUAL: break;
-  case FUNCTKIND_NONVIRTUAL: break;
-  case FUNCTKIND_STATIC: *fctPrefix = "static "; break;
-  case FUNCTKIND_DISPATCH:
-    break;
+  情况 FUNCTKIND_VIRTUAL: *fctPrefix = "virtual "; 中断;
+  情况 FUNCTKIND_PUREVIRTUAL: 中断;
+  情况 FUNCTKIND_NONVIRTUAL: 中断;
+  情况 FUNCTKIND_STATIC: *fctPrefix = "static "; 中断;
+  情况 FUNCTKIND_DISPATCH:
+    中断;
   }
-  switch ((invokeKind & ~1))
+  开关 ((invokeKind & ~1))
   {
-  case INVOKIND_FUNC: break;
-  case INVOKIND_PROPERTYGET: invoke = "propget"; break;
-  case INVOKIND_PROPERTYPUT: invoke = "propput"; break;
-  case INVOKIND_PROPERTYGET | INVOKIND_PROPERTYPUT:
-    invoke = "propgetput"; break;
-  case INVOKIND_PROPERTYPUTREF:
-    invoke = "propputref"; break;
-  case INVOKIND_PROPERTYPUT | INVOKIND_PROPERTYPUTREF:
-    invoke = "propputputref"; break;
-  case INVOKIND_PROPERTYGET | INVOKIND_PROPERTYPUTREF:
-    invoke = "propgetputref"; break;
-  case INVOKIND_PROPERTYGET | INVOKIND_PROPERTYPUT | INVOKIND_PROPERTYPUTREF:
-    invoke = "propgetputputref"; break;
+  情况 INVOKIND_FUNC: 中断;
+  情况 INVOKIND_PROPERTYGET: invoke = "propget"; 中断;
+  情况 INVOKIND_PROPERTYPUT: invoke = "propput"; 中断;
+  情况 INVOKIND_PROPERTYGET | INVOKIND_PROPERTYPUT:
+    invoke = "propgetput"; 中断;
+  情况 INVOKIND_PROPERTYPUTREF:
+    invoke = "propputref"; 中断;
+  情况 INVOKIND_PROPERTYPUT | INVOKIND_PROPERTYPUTREF:
+    invoke = "propputputref"; 中断;
+  情况 INVOKIND_PROPERTYGET | INVOKIND_PROPERTYPUTREF:
+    invoke = "propgetputref"; 中断;
+  情况 INVOKIND_PROPERTYGET | INVOKIND_PROPERTYPUT | INVOKIND_PROPERTYPUTREF:
+    invoke = "propgetputputref"; 中断;
   }
-  if (id == defid && flags == 0 && invoke[0]==0)
-    return;
+  如果 (id == defid && flags == 0 && invoke[0]==0)
+    返回;
   fprintf (fp, "%s[", prefix);
-  if (id != defid)
+  如果 (id != defid)
   {
-    if (id < 0x100)
+    如果 (id < 0x100)
       fprintf (fp, "id(%u)", id);
-    else
+    否则
       fprintf (fp, "id(0x%x)", id);
     befirst = 0;
   }
-  if (invoke[0]!=0)
+  如果 (invoke[0]!=0)
   {
-    if (!befirst)
+    如果 (!befirst)
       fprintf (fp, ", ");
     fprintf (fp, "%s", invoke);
     befirst = 0;
   }
-  while (flags != 0)
+  当 (flags != 0)
   {
-    if ((flags & 1) != 0 && funcflags[idx][0]!=0)
+    如果 ((flags & 1) != 0 && funcflags[idx][0]!=0)
       {
-	if (!befirst)
+	如果 (!befirst)
 	  fprintf (fp, ", ");
 	fprintf (fp, "%s", funcflags[idx]);
 	befirst = 0;
@@ -1216,59 +1216,59 @@ printFuncOption (FILE *fp, uint32_t flags, uint32_t id, uint32_t defid,
   fprintf (fp, "]\n");
 }
 
-void
-TI2_typlib_hdr (FILE *fp, sTI2TypLib *tl, const char *orgfname)
+空
+类型库输出头 (FILE *fp, sTI2TypLib *tl, 常量 字符 *orgfname)
 {
   //int befirst;
-  if (!tl)
-    return;
+  如果 (!tl)
+    返回;
   fprintf (fp, "/* Automated generated header file <%s>.\n"
     " * Generated by genidl tool (c) 2009-2016 Mingw-w64 project.\n"
     " */\n\n", (tl->name ? tl->name : "unknown"));
-  TI2_update_config (tl, orgfname);
-  TI2_typlib_forward_declare (fp, tl, 1);
-  TI2_typlib_enumerations (fp, tl, "", 1);
-  TI2_typlib_structures (fp, tl, "",1);
-  TI2_typlib_typedefs (fp, tl, "", 1);
-  if (0) TI2_typlib_coclass_hdr (fp, tl, "", TKIND_COCLASS);
-  TI2_typlib_dispinterface_hdr (fp, tl, "");
+  更新配置 (tl, orgfname);
+  类型库前置声明 (fp, tl, 1);
+  类型库枚举 (fp, tl, "", 1);
+  类型库结构 (fp, tl, "",1);
+  类型库类型定义 (fp, tl, "", 1);
+  如果 (0) 类型库组件类头 (fp, tl, "", TKIND_COCLASS);
+  类型库调度接口头 (fp, tl, "");
 }
 
-void
-TI2_typlib_idl (FILE *fp, sTI2TypLib *tl, const char *orgfname)
+空
+类型库输出IDL (FILE *fp, sTI2TypLib *tl, 常量 字符 *orgfname)
 {
-  int befirst;
-  if (!tl)
-    return;
+  整数 befirst;
+  如果 (!tl)
+    返回;
   fprintf (fp, "/* Automated generated idl file <%s>.\n"
     " * Generated by genidl tool (c) 2009-2016 Mingw-w64 project.\n"
     " */\n\n", (tl->name ? tl->name : "unknown"));
 
-  TI2_update_config (tl, orgfname);
-  TI2_typlib_forward_declare (fp, tl, 0);
-  TI2_typlib_enumerations (fp, tl, "", 0);
-  TI2_typlib_structures (fp, tl, "", 0);
-  TI2_typlib_typedefs (fp, tl, "", 0);
+  更新配置 (tl, orgfname);
+  类型库前置声明 (fp, tl, 0);
+  类型库枚举 (fp, tl, "", 0);
+  类型库结构 (fp, tl, "", 0);
+  类型库类型定义 (fp, tl, "", 0);
   fprintf (fp, "[\n");
   befirst = 1;
-  if (tl->guid)
-    befirst = printUuid (fp, tl->guid, befirst, 0, "");
-  if (tl->version != 0)
-    befirst = printVersion (fp, tl->version, befirst, 0, "");
-  if (tl->helpstring)
-    befirst = printString (fp, "helpstring", tl->helpstring, befirst, 0, "");
-  if (tl->helpfile)
-    befirst = printString (fp, "helpfile", tl->helpfile, befirst, 0, "");
-  if (befirst != 1)
+  如果 (tl->guid)
+    befirst = 打印UUID (fp, tl->guid, befirst, 0, "");
+  如果 (tl->version != 0)
+    befirst = 打印版本 (fp, tl->version, befirst, 0, "");
+  如果 (tl->helpstring)
+    befirst = 打印字符串 (fp, "helpstring", tl->helpstring, befirst, 0, "");
+  如果 (tl->helpfile)
+    befirst = 打印字符串 (fp, "helpfile", tl->helpfile, befirst, 0, "");
+  如果 (befirst != 1)
     fprintf (fp, "\n");
   fprintf (fp, "]\n");
   fprintf (fp, "library %s\n{\n", tl->name);
-  TI2_typlib_imports (fp, tl, "  ");
+  类型库导入 (fp, tl, "  ");
   // coclass
-  TI2_typlib_coclass (fp, tl, "   ");
+  类型库组件类 (fp, tl, "   ");
   // dispinterface
-  TI2_typlib_dispinterface (fp, tl, "   ");
+  类型库调度接口 (fp, tl, "   ");
   fprintf (fp, "};\n\n");
-  TI2_typlib_interfaces (fp, tl, "");
-  TI2_typlib_modules (fp, tl, "");
+  类型库接口 (fp, tl, "");
+  类型库模块 (fp, tl, "");
 }

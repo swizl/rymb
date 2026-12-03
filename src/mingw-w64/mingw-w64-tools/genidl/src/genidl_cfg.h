@@ -32,43 +32,43 @@
 #include <stdint.h>
 
 #if 0
-typedef unsigned long long uint64_t;
-typedef signed long long int64_t;
-typedef unsigned int uint32_t;
-typedef signed int int32_t;
-typedef unsigned short uint16_t;
-typedef signed short int16_t;
+类型定义 无符号 长整型 长整型 uint64_t;
+类型定义 有符号 长整型 长整型 int64_t;
+类型定义 无符号 整数 uint32_t;
+类型定义 有符号 整数 int32_t;
+类型定义 无符号 短整型 uint16_t;
+类型定义 有符号 短整型 int16_t;
 #endif
 
-typedef struct sCfgAlias {
-  struct sCfgAlias *next;
-  char name[1];
+类型定义 结构体 sCfgAlias {
+  结构体 sCfgAlias *next;
+  字符 name[1];
 } sCfgAlias;
 
-typedef struct sCfgItem {
-  struct sCfgItem *next;
-  char *type;
-  char name[1];
+类型定义 结构体 sCfgItem {
+  结构体 sCfgItem *next;
+  字符 *type;
+  字符 name[1];
 } sCfgItem;
 
-typedef struct sCfgLib {
-  struct sCfgLib *next;
+类型定义 结构体 sCfgLib {
+  结构体 sCfgLib *next;
   sCfgAlias *alias;
   sCfgItem *item;
-  char name[1];
+  字符 name[1];
 } sCfgLib;
 
-int genidl_read_config (const char *fname);
-int genidl_save_config_fp (FILE *fp);
-int genidl_save_config (const char *fname);
-int genidl_ismodified_config (void);
+整数 读取配置 (常量 字符 *fname);
+整数 保存配置到文件 (FILE *fp);
+整数 保存配置 (常量 字符 *fname);
+整数 配置已修改 (空);
 
-int genidl_add_lib (const char *lib);
-int genidl_add_lib_alias (const char *lib, const char *alias);
-int genidl_add_lib_item (const char *lib, const char *name, const char *typ);
-int genidl_del_lib_item (const char *lib);
-const char *genidl_find_type (const char *lib, const char *name);
+整数 添加库 (常量 字符 *lib);
+整数 添加库别名 (常量 字符 *lib, 常量 字符 *alias);
+整数 添加库条目 (常量 字符 *lib, 常量 字符 *name, 常量 字符 *typ);
+整数 删除库条目 (常量 字符 *lib);
+常量 字符 *查找类型 (常量 字符 *lib, 常量 字符 *name);
 
-char *genidl_strlwr (char *s);
+字符 *字符串转小写 (字符 *s);
 
 #endif

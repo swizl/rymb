@@ -25,7 +25,7 @@
 
 #pragma pack(push,1)
 
-typedef struct sTypeLibMSFT {
+类型定义 结构体 sTypeLibMSFT {
   uint32_t magic1;
   uint16_t ver_major;
   uint16_t ver_minor;
@@ -55,14 +55,14 @@ typedef struct sTypeLibMSFT {
   appears right after this struct, before the
   typeinfo offsets */
 
-typedef struct sSegMSFT {
+类型定义 结构体 sSegMSFT {
   uint32_t offset;       /* absolute offset in file */
   uint32_t length;       /* length of segment */
   int32_t res08;        /* unknown always -1 */
   int32_t res0c;        /* unknown always 0x0f in the header 0x03 in the typeinfo_data */
 } sSegMSFT;
 
-typedef enum eSegMSFT {
+类型定义 枚举 eSegMSFT {
     eSegMSFT_TYPEINFO = 0,  /* type information */
     eSegMSFT_IMPORTINFO,    /* import information */
     eSegMSFT_IMPORTFILES,   /* import filenames */
@@ -81,7 +81,7 @@ typedef enum eSegMSFT {
     eSegMSFT_MAX
 } eSegMSFT;
 
-typedef struct sMSFT_TypeInfoBase {
+类型定义 结构体 sMSFT_TypeInfoBase {
   int32_t typekind;             /*  it is the TKIND_xxx */
   /* some byte alignment stuff */
   uint32_t memoffset;          /* points past the file, if no elements */
@@ -116,13 +116,13 @@ typedef struct sMSFT_TypeInfoBase {
   int32_t res19;          /* always? -1 */
 } sMSFT_TypeInfoBase;
 
-typedef struct sMSFT_TypeDesc {
+类型定义 结构体 sMSFT_TypeDesc {
   uint16_t kind;
   uint16_t flag;
 #ifdef __GNUC__
   __extension__
 #endif
-  union {
+  联合体 {
     int32_t oTypeB;
     int32_t oTypeD;
     int32_t oArrayD;
@@ -130,31 +130,31 @@ typedef struct sMSFT_TypeDesc {
   };
 } sMSFT_TypeDesc;
 
-typedef struct sMSFT_RefTab {
+类型定义 结构体 sMSFT_RefTab {
   int32_t oData1;
   int32_t no;
   int32_t data2;
   int32_t oNextRef;
 } sMSFT_RefTab;
 
-typedef struct sMSFT_CustomData {
+类型定义 结构体 sMSFT_CustomData {
   uint16_t vt;
-  unsigned char dta[1];
+  无符号 字符 dta[1];
 } sMSFT_CustomData;
 
-typedef struct sMSFT_CDGuid {
+类型定义 结构体 sMSFT_CDGuid {
     int32_t oGuid;
     int32_t oData;
     int32_t next;     /* next offset in the table, -1 if it's the last */
 } sMSFT_CDGuid;
 
-typedef struct sMSFT_FuncParam {
+类型定义 结构体 sMSFT_FuncParam {
   uint32_t dataType;
   int32_t oName;
   int32_t flags;
 } sMSFT_FuncParam;
 
-typedef struct sMSFT_var {
+类型定义 结构体 sMSFT_var {
   uint16_t rlen;
   uint16_t id;
   uint32_t datatype;
@@ -164,7 +164,7 @@ typedef struct sMSFT_var {
   int32_t oValue;
 } sMSFT_var;
 
-typedef struct sMSFT_func {
+类型定义 结构体 sMSFT_func {
   uint16_t rlen;
   uint16_t id;
   uint32_t datatype;
@@ -174,12 +174,12 @@ typedef struct sMSFT_func {
 #ifdef __GNUC__
   __extension__
 #endif
-  union {
+  联合体 {
     int32_t fkccic;
 #ifdef __GNUC__
     __extension__
 #endif
-    struct {
+    结构体 {
       uint32_t funcKind : 3;
       uint32_t invokeKind : 4;
       uint32_t hasCustomData : 1;
@@ -197,35 +197,35 @@ typedef struct sMSFT_func {
   /* sMSFT_FuncParam params[1]; */
 } sMSFT_func;
 
-typedef struct sMSFT_ImpFiles {
+类型定义 结构体 sMSFT_ImpFiles {
   int32_t res1;
   int32_t res2;
   int32_t res3;
   uint16_t flag;
-  unsigned char dta[1];
+  无符号 字符 dta[1];
 } sMSFT_ImpFiles;
 
-typedef struct sMSFT_memblob {
+类型定义 结构体 sMSFT_memblob {
   uint32_t size;
 #ifdef __GNUC__
   __extension__
 #endif
-  union {
-    unsigned char dta[1];
+  联合体 {
+    无符号 字符 dta[1];
   };
 } sMSFT_memblob;
 
-typedef struct sMSFT_ArrayDesc {
+类型定义 结构体 sMSFT_ArrayDesc {
   uint32_t vt;
   uint16_t count;
   uint16_t size;
   uint32_t vt_offset[1];
 } sMSFT_ArrayDesc;
 
-typedef struct tagMSFT_ImpInfo {
+类型定义 结构体 tagMSFT_ImpInfo {
   uint16_t count;
-  unsigned char flags;
-  unsigned char tkind;
+  无符号 字符 flags;
+  无符号 字符 tkind;
   int32_t oImpFile;       /* offset in the Import File table */
   int32_t oGuid;          /* offset in Guid table or typeinfo index (see bit 16 of flags) */
 } MSFT_ImpInfo;
@@ -368,6 +368,6 @@ typedef struct tagMSFT_ImpInfo {
  * @param[in] dta raw typelib info
  * @param[in] size size of raw typelib information
  */
-void dumpInfo (FILE *fp, unsigned char *dta, size_t size);
+空 转储信息 (FILE *fp, 无符号 字符 *dta, size_t size);
 
 #endif

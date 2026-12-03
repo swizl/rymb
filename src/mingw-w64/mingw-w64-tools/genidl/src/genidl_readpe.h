@@ -26,7 +26,7 @@
  * PE header layout structure
  * @see http://www.jbox.dk/sanos/source/include/os/pe.h.html
  */
-typedef struct sDosHeader {
+类型定义 结构体 sDosHeader {
   uint16_t magic;       /**< PE signature, usually MZ or ZM */
   uint16_t cblp;        /**< (PE image size) % (512) */
   uint16_t cp;          /**< Size of PE image in 512 byte blocks */
@@ -51,7 +51,7 @@ typedef struct sDosHeader {
 /**
  * Data directory table structure layout
  */
-typedef struct sImgDataDir {
+类型定义 结构体 sImgDataDir {
   uint32_t virtualAddress;      /**< Relative Virtual Address */
   uint32_t size;                /**< Size of the table in bytes */
 } sImgDataDir;
@@ -62,10 +62,10 @@ typedef struct sImgDataDir {
  * PE32 Optional header layout structure
  * @see http://www.microsoft.com/whdc/system/platform/firmware/PECOFF.mspx
  */
-typedef struct sImgOptionalHeaders32 {
+类型定义 结构体 sImgOptionalHeaders32 {
   uint16_t Magic;                           /**< Identifies the type of image */
-  unsigned char MajorLinkerVersion;         /**< Linker major version */
-  unsigned char MinorLinkerVersion;         /**< Linker minor version */
+  无符号 字符 MajorLinkerVersion;         /**< Linker major version */
+  无符号 字符 MinorLinkerVersion;         /**< Linker minor version */
   uint32_t SizeOfCode;                      /**< Size of excutable .text and related sections */
   uint32_t SizeOfInitializedData;           /**< Size of initialized .data and related sections */
   uint32_t SizeOfUninitializedData;         /**< Size of unitialized .bss and related sections */
@@ -100,10 +100,10 @@ typedef struct sImgOptionalHeaders32 {
  * PE32+ Optional header layout structure
  * @see http://www.microsoft.com/whdc/system/platform/firmware/PECOFF.mspx
  */
-typedef struct sImgOptionalHeaders64 {
+类型定义 结构体 sImgOptionalHeaders64 {
   uint16_t Magic;                           /**< Identifies the type of image */
-  unsigned char MajorLinkerVersion;         /**< Linker major version */
-  unsigned char MinorLinkerVersion;         /**< Linker minor version */
+  无符号 字符 MajorLinkerVersion;         /**< Linker major version */
+  无符号 字符 MinorLinkerVersion;         /**< Linker minor version */
   uint32_t SizeOfCode;                      /**< Size of excutable .text and related sections */
   uint32_t SizeOfInitializedData;           /**< Size of initialized .data and related sections */
   uint32_t SizeOfUninitializedData;         /**< Size of unitialized .bss and related sections */
@@ -136,7 +136,7 @@ typedef struct sImgOptionalHeaders64 {
 /**
  * COFF header structure layout
  */
-typedef struct sImgFileHeader {
+类型定义 结构体 sImgFileHeader {
   uint16_t Machine;                         /**< Machine ID to run image */
   uint16_t NumberOfSections;                /**< Number of sections, maximum of 96 */
   uint32_t TimeDateStamp;                   /**< 32bit time_t seconds since epoch */
@@ -149,7 +149,7 @@ typedef struct sImgFileHeader {
 /**
  * PE32+ Headers structure layout on disk
  */
-typedef struct sImgNtHeaders64 {
+类型定义 结构体 sImgNtHeaders64 {
   uint32_t Signature;                       /**< PE\0\0 signature */
   sImgFileHeader FileHeader;                /**< Common PE32/PE32+ header */
   sImgOptionalHeaders64 OptionalHeader;     /**< Optional fields for 64bit PE32+ executables */
@@ -158,7 +158,7 @@ typedef struct sImgNtHeaders64 {
 /**
  * PE32 Headers structure layout on disk
  */
-typedef struct sImgNtHeaders32 {
+类型定义 结构体 sImgNtHeaders32 {
   uint32_t Signature;                       /**< PE\0\0 signature */
   sImgFileHeader FileHeader;                /**< Common PE32/PE32+ header */
   sImgOptionalHeaders32 OptionalHeader;     /**< Optional fields for 32bit PE32 executables */
@@ -167,7 +167,7 @@ typedef struct sImgNtHeaders32 {
 /**
  * Generic object type to hold both PE32 and PE32+ headers
  */
-typedef union uImgHeader {
+类型定义 联合体 uImgHeader {
   sImgNtHeaders32 hdr32;                    /**< PE32 header */
   sImgNtHeaders64 hdr64;                    /**< PE32+ header */
 } uImgHeader;
@@ -177,9 +177,9 @@ typedef union uImgHeader {
 /**
  *  Section header structure layout
  */
-typedef struct sImgSectionHdr {
-  unsigned char Name[8];            /**< Section Name */
-  union {
+类型定义 结构体 sImgSectionHdr {
+  无符号 字符 Name[8];            /**< Section Name */
+  联合体 {
     uint32_t PhysicalAddress;       /**< */
     uint32_t VirtualSize;           /**< Total section size when loaded in memory */
   } Misc;
@@ -199,7 +199,7 @@ typedef struct sImgSectionHdr {
  * @param[out] be64 indicates if PE is 64bit if 1, 32bit otherwise
  *@return Offset at which a PE signature is found
  */
-int32_t genidl_ispe (FILE *fp, int32_t *be64);
+int32_t 是PE文件 (FILE *fp, int32_t *be64);
 
 /**
  * Reads the typelib from a file
@@ -209,16 +209,16 @@ int32_t genidl_ispe (FILE *fp, int32_t *be64);
  * @param[out] szDta size of raw typelib information
  * @return 1 for success
  */
-int32_t genidl_pe_typelib_resource_read (FILE *fp, int32_t noRes, unsigned char **pDta, size_t *szDta);
+int32_t 读取PE类型库资源 (FILE *fp, int32_t noRes, 无符号 字符 **pDta, size_t *szDta);
 
 /**
  * Counts the number of typelib resources
  * @param[in] fp File to check
  * @return number of found typelib resource
  */
-int32_t genidl_pe_typelib_resource_count (FILE *fp);
+int32_t PE类型库资源数 (FILE *fp);
 
-typedef struct sImgResourceDataEntry {
+类型定义 结构体 sImgResourceDataEntry {
   uint32_t OffsetToData;
   uint32_t Size;
   uint32_t CodePage;
@@ -228,15 +228,15 @@ typedef struct sImgResourceDataEntry {
 #ifdef __GNUC__
   __extension__
 #endif
-typedef struct sImgResourceDirectoryEntry {
+类型定义 结构体 sImgResourceDirectoryEntry {
 #ifdef __GNUC__
   __extension__
 #endif
-  union {
+  联合体 {
 #ifdef __GNUC__
     __extension__
 #endif
-    struct {
+    结构体 {
       uint32_t NameOffset:31;
       uint32_t NameIsString:1;
     };
@@ -246,24 +246,24 @@ typedef struct sImgResourceDirectoryEntry {
 #ifdef __GNUC__
   __extension__
 #endif
-  union {
+  联合体 {
     uint32_t OffsetToData;
 #ifdef __GNUC__
     __extension__
 #endif
-    struct {
+    结构体 {
       uint32_t OffsetToDirectory:31;
       uint32_t DataIsDirectory:1;
     };
   };
 } sImgResourceDirectoryEntry;
 
-typedef struct sImgResourceDirStringWC {
+类型定义 结构体 sImgResourceDirStringWC {
   uint16_t Length;
   uint16_t NameString[1];
 } sImgResourceDirStringWC;
 
-typedef struct sImgResourceDirectory {
+类型定义 结构体 sImgResourceDirectory {
   uint32_t Characteristics;
   uint32_t TimeDateStamp;
   uint16_t MajorVersion;

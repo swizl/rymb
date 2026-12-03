@@ -36,24 +36,24 @@
 
 #define TITYP_MAX 12
 
-typedef struct sTITyp {
+类型定义 结构体 sTITyp {
   uint32_t memid;       /**< TYPINFO offset ID */
   int32_t kind;         /**< TYPINFO kind */
   int32_t refkind;
   uint32_t refmem;      /**< Offset reference */
-  char *refstr;         /**< Helper member to form TYPINFO string */
-  char *poststr;        /**< Helper member to form TYPINFO string */
-  char name[1];         /**< TYPINFO name */
+  字符 *refstr;         /**< Helper member to form TYPINFO string */
+  字符 *poststr;        /**< Helper member to form TYPINFO string */
+  字符 name[1];         /**< TYPINFO name */
 } sTITyp;
 
-typedef struct sTITypsHash
+类型定义 结构体 sTITypsHash
 {
   size_t count;
   size_t max;
   sTITyp **arr; /**< Directory of TYPEINFO data found */
 } sTITypsHash;
 
-typedef struct sTITyps {
+类型定义 结构体 sTITyps {
   sTITypsHash buc[TITYP_MAX];
 } sTITyps;
 
@@ -62,14 +62,14 @@ typedef struct sTITyps {
  * @param[in] ptyp Address of struct to zero
  * @return always 0
  */
-int32_t TI_init_typs (sTITyps *ptyp);
+int32_t 类型信息初始化 (sTITyps *ptyp);
 
 /**
  * Walks over and frees sTITypsHash entries found in sTITyps structure
  * @param[in] ptyp sTITyps structure containing sTITypsHash entries to destroy
  * @return always 0
  */
-int32_t TI_dest_typs (sTITyps *ptyp);
+int32_t 类型信息销毁全部 (sTITyps *ptyp);
 
 /**
  * Inserts a sTITypsHash entry into a sTITyps
@@ -83,8 +83,8 @@ int32_t TI_dest_typs (sTITyps *ptyp);
  * @param[in] poststr
  * @return always 0
  */
-int32_t TI_add_typ (sTITyps *ptyp, uint32_t memid, int32_t kind, int32_t refkind, uint32_t refmem,
-		const char *refstr, const char *name, const char *poststr);
+int32_t 类型信息添加 (sTITyps *ptyp, uint32_t memid, int32_t kind, int32_t refkind, uint32_t refmem,
+		常量 字符 *refstr, 常量 字符 *name, 常量 字符 *poststr);
 
 /**
  * Searches ptyp for element matching memid and kind.
@@ -93,7 +93,7 @@ int32_t TI_add_typ (sTITyps *ptyp, uint32_t memid, int32_t kind, int32_t refkind
  * @param[in] kind TYPINFO kind to match
  * @return pointer to matching matching typinfo section
  */
-sTITyp *TI_get_typ (sTITyps *ptyp, uint32_t memid, int32_t kind);
+sTITyp *类型信息取类型 (sTITyps *ptyp, uint32_t memid, int32_t kind);
 
 /**
  * Returns a string to name the TYPINFO sections
@@ -102,36 +102,36 @@ sTITyp *TI_get_typ (sTITyps *ptyp, uint32_t memid, int32_t kind);
  * @param[in] varname
  * @return string to name of TYPINFO section
  */
-char *TI_get_typ_name (sTITyps *ptyp, uint32_t memid, int32_t kind, const char *varName);
+字符 *类型信息取类型名 (sTITyps *ptyp, uint32_t memid, int32_t kind, 常量 字符 *varName);
 
 /**
  * Decodes name from raw data to insert into new entry in sTITyps
  * @return always 0
  */
-int32_t TI2_import_name (sTITyps *nptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_guid (sTITyps *gptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_typinfo_names (sTITyps *tptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_string (sTITyps *sptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_typedesc (sTITyps *dptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_customdata (sTITyps *dptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_customdataguid (sTITyps *gptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_importlibs (sTITyps *iptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_ref (sTITyps *gptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_array (sTITyps *gptr, unsigned char *dta, uint32_t len);
-int32_t TI2_import_importref (sTITyps *gptr, unsigned char *dta, uint32_t len);
+int32_t 导入名称 (sTITyps *nptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入GUID (sTITyps *gptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入类型信息名 (sTITyps *tptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入字符串 (sTITyps *sptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入类型描述 (sTITyps *dptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入自定义数据 (sTITyps *dptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入自定义数据GUID (sTITyps *gptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入库列表 (sTITyps *iptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入引用 (sTITyps *gptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入数组 (sTITyps *gptr, 无符号 字符 *dta, uint32_t len);
+int32_t 导入引用项 (sTITyps *gptr, 无符号 字符 *dta, uint32_t len);
 
-const char *decode_VT_name_tmp (unsigned short vt);
-size_t getVT_data (sTITyps *dptr, uint32_t vt, unsigned char *dta, char **ret);
-char *TI_getVTorDref (sTITyps *ptyp,uint32_t vt, const char *varName, int beBase);
-size_t getVT_size (uint32_t vt, unsigned char *dta, size_t *basesz);
+常量 字符 *解码VT名称 (无符号 短整型 vt);
+size_t 取VT数据 (sTITyps *dptr, uint32_t vt, 无符号 字符 *dta, 字符 **ret);
+字符 *类型信息取VT或D引用 (sTITyps *ptyp,uint32_t vt, 常量 字符 *varName, 整数 beBase);
+size_t 取VT大小 (uint32_t vt, 无符号 字符 *dta, size_t *basesz);
 
-typedef struct sTI2TypeBaseMemItem {
-  int beFunc;
+类型定义 结构体 sTI2TypeBaseMemItem {
+  整数 beFunc;
 #ifdef __GNUC__
   __extension__
 #endif
-  union {
-    unsigned char *mem;
+  联合体 {
+    无符号 字符 *mem;
     sMSFT_func *func;
     sMSFT_var *var;
   };
@@ -141,42 +141,42 @@ typedef struct sTI2TypeBaseMemItem {
   size_t max;
 } sTI2TypeBaseMemItem;
 
-typedef struct sTI2TypeBaseMem
+类型定义 结构体 sTI2TypeBaseMem
 {
   size_t count;
   sTI2TypeBaseMemItem *items;
 } sTI2TypeBaseMem;
 
-typedef struct sTI2TypeBase {
+类型定义 结构体 sTI2TypeBase {
   uint32_t kind;
   uint32_t kflags;
   int32_t cVars;
   int32_t cFuncs;
   int32_t flags;
-  char *name;
-  char *guid;
-  char *docstr;
-  char *custData;
+  字符 *name;
+  字符 *guid;
+  字符 *docstr;
+  字符 *custData;
   uint32_t version;
-  char *dataType;
+  字符 *dataType;
   sMSFT_TypeInfoBase *tib;
   sTI2TypeBaseMem mem;
 } sTI2TypeBase;
 
-typedef struct sTI2TypLib {
+类型定义 结构体 sTI2TypLib {
   int16_t ver_major;
   int16_t ver_minor;
   int32_t version;
-  char *guid;
+  字符 *guid;
   uint32_t lcid1;
   uint32_t lcid2;
   uint32_t flags;
   uint32_t setFlags;
-  char *helpstring;
-  char *helpfile;
+  字符 *helpstring;
+  字符 *helpfile;
   int32_t helpstringctx;
   int32_t helpctx;
-  char *name;
+  字符 *name;
   int32_t dispatch;
   size_t nr_typinfos;
   size_t nr_impinfos;
@@ -185,24 +185,24 @@ typedef struct sTI2TypLib {
   sTI2TypeBase *typb;
 } sTI2TypLib;
 
-sTI2TypLib *TI2_typlib_init (unsigned char *dta, size_t len);
-void TI2_typlib_dest (sTI2TypLib *tl);
-void TI2_typlib_hdr (FILE *fp, sTI2TypLib *tl, const char *orgfname);
-void TI2_typlib_idl (FILE *fp, sTI2TypLib *tl, const char *orgname);
+sTI2TypLib *类型库初始化 (无符号 字符 *dta, size_t len);
+空 类型库销毁 (sTI2TypLib *tl);
+空 类型库输出头 (FILE *fp, sTI2TypLib *tl, 常量 字符 *orgfname);
+空 类型库输出IDL (FILE *fp, sTI2TypLib *tl, 常量 字符 *orgname);
 
 /**
  * Returns text string of calling convention type
  * @param[in] cc calling convention type
  * @return pointer to convention type string
  */
-const char *getCallConvName (int32_t cc);
+常量 字符 *取调用约定名 (int32_t cc);
 
 /**
  * Returns text string of calling convention type
  * @param[in] fp file to print to
  * @param[in] typs
  */
-void printValue(FILE *fp, sTITyps *typs, uint32_t val);
-char *getTypeBOrImpRef (sTITyps *dptr, uint32_t off, const char *var);
+空 打印值(FILE *fp, sTITyps *typs, uint32_t val);
+字符 *取类型引用 (sTITyps *dptr, uint32_t off, 常量 字符 *var);
 
 #endif

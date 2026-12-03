@@ -23,677 +23,677 @@
 #define TOK_DIGIT 257
 #define TOK_STRING 258
 
-static sCfgLib *gen_cfglib (const char *);
-static sCfgLib *has_cfglib (const char *, int);
-static sCfgAlias *gen_cfglib_alias (sCfgLib *, const char *);
-static sCfgAlias *has_cfglib_alias (sCfgLib *, const char *);
-static sCfgItem *has_cfglib_item (sCfgLib *, const char *);
-static sCfgItem *gen_cfglib_item (sCfgLib *, const char *, const char *);
+静态 sCfgLib *生成配置库 (常量 字符 *);
+静态 sCfgLib *有配置库 (常量 字符 *, 整数);
+静态 sCfgAlias *生成配置库别名 (sCfgLib *, 常量 字符 *);
+静态 sCfgAlias *有配置库别名 (sCfgLib *, 常量 字符 *);
+静态 sCfgItem *有配置库条目 (sCfgLib *, 常量 字符 *);
+静态 sCfgItem *生成配置库条目 (sCfgLib *, 常量 字符 *, 常量 字符 *);
 
-static int rCh (void);
-static void bCh (int r);
-static int pCh (void);
-static int addCh (int r);
+静态 整数 读字符 (空);
+静态 空 取字符缓冲 (整数 r);
+静态 整数 取字符位置 (空);
+静态 整数 添加字符 (整数 r);
 #if 0
-static void delCh (void);
+静态 空 删除字符 (空);
 #endif
-static void clrCh (void);
-static void printError (const char *fmt, ...);
-static int lex (void);
+静态 空 清空字符缓冲 (空);
+静态 空 打印错误 (常量 字符 *fmt, ...);
+静态 整数 词法分析 (空);
 
-static FILE *conf_fp = NULL;
-static int last_ch = -1;
-static int line_no = 1;
-static int seen_eof = 0;
-static char *l_buffer = NULL;
-static size_t l_max, l_cur;
+静态 FILE *conf_fp = NULL;
+静态 整数 last_ch = -1;
+静态 整数 line_no = 1;
+静态 整数 seen_eof = 0;
+静态 字符 *l_buffer = NULL;
+静态 size_t l_max, l_cur;
 
-static sCfgLib *cfg_head = NULL;
-static int is_modified = 0;
+静态 sCfgLib *cfg_head = NULL;
+静态 整数 is_modified = 0;
 
-static sCfgItem *
-has_cfglib_item (sCfgLib *c, const char *name)
+静态 sCfgItem *
+有配置库条目 (sCfgLib *c, 常量 字符 *name)
 {
   sCfgItem *h;
-  if (!c || c->item == NULL)
-    return NULL;
+  如果 (!c || c->item == NULL)
+    返回 NULL;
   h = c->item;
-  do {
-    if (!strcmp (h->name, name))
-      return h;
+  做 {
+    如果 (!strcmp (h->name, name))
+      返回 h;
     h = h->next;
-  } while (h != NULL);
-  return NULL;
+  } 当 (h != NULL);
+  返回 NULL;
 }
 
-static sCfgItem *
-gen_cfglib_item (sCfgLib *c, const char *name, const char *type)
+静态 sCfgItem *
+生成配置库条目 (sCfgLib *c, 常量 字符 *name, 常量 字符 *type)
 {
   sCfgItem *a, *p = NULL, *e = c->item;
-  int is_new = 0;
-  a = has_cfglib_item (c, name);
-  if (!a)
+  整数 is_new = 0;
+  a = 有配置库条目 (c, name);
+  如果 (!a)
     {
-      a = (sCfgItem *) malloc (sizeof (sCfgItem) + strlen (name) + 1);
-      memset (a, 0, sizeof (sCfgItem));
+      a = (sCfgItem *) malloc (大小 (sCfgItem) + strlen (name) + 1);
+      memset (a, 0, 大小 (sCfgItem));
       strcpy (a->name, name);
       is_new = 1;
     }
   is_modified = 1;
-  if (a->type != NULL)
+  如果 (a->type != NULL)
     free (a->type);
   a->type = strdup (type);
-  if (!is_new)
-    return a;
-  while (e != NULL)
+  如果 (!is_new)
+    返回 a;
+  当 (e != NULL)
     {
       p = e;
       e = e->next;
     }
-  if (!p)
+  如果 (!p)
     c->item = a;
-  else
+  否则
     p->next = a;
-  return a;
+  返回 a;
 }
 
-static sCfgAlias *
-gen_cfglib_alias (sCfgLib *c, const char *name)
+静态 sCfgAlias *
+生成配置库别名 (sCfgLib *c, 常量 字符 *name)
 {
   sCfgAlias *p, *e;
-  sCfgAlias *a = has_cfglib_alias (c, name);
-  if (a)
-    return a;
-  a = (sCfgAlias *) malloc (sizeof (sCfgAlias) + strlen (name) + 1);
-  memset (a, 0, sizeof (sCfgAlias));
+  sCfgAlias *a = 有配置库别名 (c, name);
+  如果 (a)
+    返回 a;
+  a = (sCfgAlias *) malloc (大小 (sCfgAlias) + strlen (name) + 1);
+  memset (a, 0, 大小 (sCfgAlias));
   strcpy (a->name, name);
   p = NULL; e = c->alias;
-  while (e != NULL)
+  当 (e != NULL)
     {
       p = e;
       e = e->next;
     }
-  if (!p)
+  如果 (!p)
     c->alias = a;
-  else
+  否则
     p->next = a;
   is_modified = 1;
-  return a;
+  返回 a;
 }
 
-static sCfgAlias *
-has_cfglib_alias (sCfgLib *c, const char *name)
+静态 sCfgAlias *
+有配置库别名 (sCfgLib *c, 常量 字符 *name)
 {
   sCfgAlias *a = (c ? c->alias : NULL);
-  while (a != NULL)
+  当 (a != NULL)
     {
-      if (!strcmp (a->name, name))
-        return a;
+      如果 (!strcmp (a->name, name))
+        返回 a;
       a = a->next;
     }
-  return NULL;
+  返回 NULL;
 }
 
-static sCfgLib *
-has_cfglib (const char *name, int withAlias)
+静态 sCfgLib *
+有配置库 (常量 字符 *name, 整数 withAlias)
 {
   sCfgLib *r = cfg_head;
-  while (r != NULL)
+  当 (r != NULL)
     {
-      if (!strcmp (r->name, name))
-        return r;
-      if (withAlias && has_cfglib_alias (r, name) != NULL)
-        return r;
+      如果 (!strcmp (r->name, name))
+        返回 r;
+      如果 (withAlias && 有配置库别名 (r, name) != NULL)
+        返回 r;
       r = r->next;
     }
-  return NULL;
+  返回 NULL;
 }
 
-static sCfgLib *
-gen_cfglib (const char *name)
+静态 sCfgLib *
+生成配置库 (常量 字符 *name)
 {
   sCfgLib *r, *p, *e;
-  if ((r = has_cfglib (name, 0)) != NULL)
-    return r;
-  r = (sCfgLib *) malloc (sizeof (sCfgLib) + strlen (name) + 1);
-  memset (r, 0, sizeof (sCfgLib));
+  如果 ((r = 有配置库 (name, 0)) != NULL)
+    返回 r;
+  r = (sCfgLib *) malloc (大小 (sCfgLib) + strlen (name) + 1);
+  memset (r, 0, 大小 (sCfgLib));
   strcpy (r->name, name);
   p = NULL; e = cfg_head;
-  while (e != NULL)
+  当 (e != NULL)
     {
       p = e; e = e->next;
     }
-  if (!p) cfg_head = r;
-  else p->next = r;
+  如果 (!p) cfg_head = r;
+  否则 p->next = r;
   is_modified = 1;
-  return r;
+  返回 r;
 }
 
-static void
-printError (const char *fmt, ...)
+静态 空
+打印错误 (常量 字符 *fmt, ...)
 {
   va_list argp;
   va_start (argp, fmt);
   fprintf (stderr, "configfile at ");
-  if (l_buffer[0] == 0 && seen_eof)
+  如果 (l_buffer[0] == 0 && seen_eof)
     fprintf (stderr, "end of file");
-  else if (l_buffer[0] == 0)
+  否则 如果 (l_buffer[0] == 0)
     fprintf (stderr, "start of file");
-  else
+  否则
     fprintf (stderr, "line %d near ,%s'", line_no, l_buffer);
   fprintf (stderr, ": ");
   vfprintf (stderr, fmt, argp);
   va_end (argp);
 }
 
-static int
-lex (void)
+静态 整数
+词法分析 (空)
 {
-  int r;
+  整数 r;
 
 rescan:
-  clrCh ();
-  do {
-   r = rCh ();
-  } while (r >= 0 && r <= 0x20);
+  清空字符缓冲 ();
+  做 {
+   r = 读字符 ();
+  } 当 (r >= 0 && r <= 0x20);
 
-  if (r == -1)
-    return -1;
-  if (r == '/' && pCh () == '*')
+  如果 (r == -1)
+    返回 -1;
+  如果 (r == '/' && 取字符位置 () == '*')
     {
-      rCh ();
-      while ((r=rCh ()) != -1)
+      读字符 ();
+      当 ((r=读字符 ()) != -1)
         {
-	  if (r == '*' && pCh () == '/')
+	  如果 (r == '*' && 取字符位置 () == '/')
             {
-	      rCh ();
-	      break;
+	      读字符 ();
+	      中断;
 	    }
         }
-      goto rescan;
+      跳转 rescan;
     }
-  else if (r == '/' && pCh () == '/')
+  否则 如果 (r == '/' && 取字符位置 () == '/')
     {
-      while ((r=rCh ()) != -1)
+      当 ((r=读字符 ()) != -1)
         {
-          if (r == '\n')
-	    break;
+          如果 (r == '\n')
+	    中断;
         }
-      goto rescan;
+      跳转 rescan;
     }
-  if (r == '_' || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z'))
+  如果 (r == '_' || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z'))
     {
-      bCh (r);
-      do {
-	addCh (rCh ());
-	r = pCh ();
-      } while (r == '_' || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')
+      取字符缓冲 (r);
+      做 {
+	添加字符 (读字符 ());
+	r = 取字符位置 ();
+      } 当 (r == '_' || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')
 	       || (r >= '0' && r <= '9') || r == '$' || r == '.');
-      return TOK_NAME;
+      返回 TOK_NAME;
     }
-  if (r >= '0' && r <= '9')
+  如果 (r >= '0' && r <= '9')
     {
-      addCh (r);
-      if (r == '0')
+      添加字符 (r);
+      如果 (r == '0')
 	{
-	  switch (pCh ()) {
-	    case 'x': case 'X': addCh (rCh ()); break;
-	    case 'o': case 'O': addCh (rCh ()); break;
-	    case 'b': case 'B': addCh (rCh ()); break;
-	    default:
-	      break;
+	  开关 (取字符位置 ()) {
+	    情况 'x': 情况 'X': 添加字符 (读字符 ()); 中断;
+	    情况 'o': 情况 'O': 添加字符 (读字符 ()); 中断;
+	    情况 'b': 情况 'B': 添加字符 (读字符 ()); 中断;
+	    默认:
+	      中断;
 	  }
 	}
-      return TOK_DIGIT;
+      返回 TOK_DIGIT;
     }
-  if (r == '"')
+  如果 (r == '"')
     {
-      while ((r = pCh ()) != -1 && r != '"' && r != '\n')
-	addCh (rCh ());
-      if (r != '"')
-	printError ("Missing '\"' at end of string.\n");
-      else
-	rCh ();
-      return TOK_STRING;
+      当 ((r = 取字符位置 ()) != -1 && r != '"' && r != '\n')
+	添加字符 (读字符 ());
+      如果 (r != '"')
+	打印错误 ("Missing '\"' at end of string.\n");
+      否则
+	读字符 ();
+      返回 TOK_STRING;
     }
-  addCh (r);
-  switch (r)
+  添加字符 (r);
+  开关 (r)
   {
-  case '=': case '{': case '}': case ',':
-  case ';':
-    return r;
-  default:
-    break;
+  情况 '=': 情况 '{': 情况 '}': 情况 ',':
+  情况 ';':
+    返回 r;
+  默认:
+    中断;
   }
-  printError ("Illegal character found.\n");
-  goto rescan;
+  打印错误 ("Illegal character found.\n");
+  跳转 rescan;
 }
    
-static void
-clrCh (void)
+静态 空
+清空字符缓冲 (空)
 {
   l_cur = 0;
   l_buffer[0] = 0;
 }
 
 #if 0
-static void
-delCh (void)
+静态 空
+删除字符 (空)
 {
-  if (l_cur == 0)
-    return;
+  如果 (l_cur == 0)
+    返回;
   --l_cur;
   l_buffer[l_cur] = 0;
 }
 #endif
 
-static int
-addCh (int r)
+静态 整数
+添加字符 (整数 r)
 {
-  if (r == -1)
-    return r;
-  if (l_cur == l_max)
+  如果 (r == -1)
+    返回 r;
+  如果 (l_cur == l_max)
     {
-      char *h = (char *) realloc (l_buffer, l_max + 129);
-      if (!h)
+      字符 *h = (字符 *) realloc (l_buffer, l_max + 129);
+      如果 (!h)
         abort ();
       l_max += 128;
     }
-  l_buffer[l_cur++] = (char) r;
+  l_buffer[l_cur++] = (字符) r;
   l_buffer[l_cur] = 0;
-  return r;
+  返回 r;
 }
 
-static int
-pCh (void)
+静态 整数
+取字符位置 (空)
 {
-  int r = last_ch;
-  if (r != -1)
-    return r;
-  r = rCh ();
-  if (r != -1)
-    bCh (r);
-  return r;
+  整数 r = last_ch;
+  如果 (r != -1)
+    返回 r;
+  r = 读字符 ();
+  如果 (r != -1)
+    取字符缓冲 (r);
+  返回 r;
 }
 
-static void
-bCh (int r)
+静态 空
+取字符缓冲 (整数 r)
 {
-  if (r == '\n')
+  如果 (r == '\n')
     line_no--;
   last_ch = r;
 }
 
-static int
-rCh (void)
+静态 整数
+读字符 (空)
 {
-  int r;
-  if ((r = last_ch) == -1)
+  整数 r;
+  如果 ((r = last_ch) == -1)
     {
-       char ch;
-       if (seen_eof || feof (conf_fp))
-         return -1;
-       if (fread (&ch, 1, 1, conf_fp) != 1)
-         return -1;
-       r = ((int) ch) & 0xff;
+       字符 ch;
+       如果 (seen_eof || feof (conf_fp))
+         返回 -1;
+       如果 (fread (&ch, 1, 1, conf_fp) != 1)
+         返回 -1;
+       r = ((整数) ch) & 0xff;
     }
-  else
+  否则
     last_ch = -1;
-  if (r == '\r')
-    r = rCh ();
-  if (r == '\n')
+  如果 (r == '\r')
+    r = 读字符 ();
+  如果 (r == '\n')
     line_no++;
-  return r;
+  返回 r;
 }
 
-static char **
-parse_export (sCfgLib *cfg, int *re, const char *tname)
+静态 字符 **
+解析导出 (sCfgLib *cfg, 整数 *re, 常量 字符 *tname)
 {
-  char **ret = NULL;
-  int r = lex ();
-  if (r == '=')
-    r = lex ();
-  if (r != '{')
+  字符 **ret = NULL;
+  整数 r = 词法分析 ();
+  如果 (r == '=')
+    r = 词法分析 ();
+  如果 (r != '{')
     {
-      printError ("Missing '{' for alias in ,%s'\n", tname);
+      打印错误 ("Missing '{' for alias in ,%s'\n", tname);
       *re = r;
-      return ret;
+      返回 ret;
     }
-  while ((r = lex ()) != -1)
+  当 ((r = 词法分析 ()) != -1)
     {
-      if (r == '}')
-	break;
-      if (r == ',' || r == ';')
-	continue;
-      if (r == TOK_NAME || r == TOK_STRING)
+      如果 (r == '}')
+	中断;
+      如果 (r == ',' || r == ';')
+	继续;
+      如果 (r == TOK_NAME || r == TOK_STRING)
 	{
-	  char *left = strdup (l_buffer);
+	  字符 *left = strdup (l_buffer);
 
-	  r = lex ();
-	  if (r == ',' || r == '=')
-	    r = lex ();
-	  if (r != TOK_NAME && r != TOK_STRING)
+	  r = 词法分析 ();
+	  如果 (r == ',' || r == '=')
+	    r = 词法分析 ();
+	  如果 (r != TOK_NAME && r != TOK_STRING)
 	    {
-	      printError ("Expected in export second string.\n");
+	      打印错误 ("Expected in export second string.\n");
 	    }
-	  else
+	  否则
 	    {
-	      gen_cfglib_item (cfg, left, l_buffer);
+	      生成配置库条目 (cfg, left, l_buffer);
 	    }
 	  free (left);
 	}
-      else
-	printError ("Ignore token in alias of ,%s'.\n", tname);
+      否则
+	打印错误 ("Ignore token in alias of ,%s'.\n", tname);
     }
-  return ret;
+  返回 ret;
 }
 
-static char **
-parse_alias (sCfgLib *cfg, int *re, const char *tname)
+静态 字符 **
+解析别名 (sCfgLib *cfg, 整数 *re, 常量 字符 *tname)
 {
-  char **ret = NULL;
-  int r = lex ();
-  if (r == '=')
-    r = lex ();
-  if (r != '{')
+  字符 **ret = NULL;
+  整数 r = 词法分析 ();
+  如果 (r == '=')
+    r = 词法分析 ();
+  如果 (r != '{')
     {
-      printError ("Missing '{' for alias in ,%s'\n", tname);
+      打印错误 ("Missing '{' for alias in ,%s'\n", tname);
       *re = r;
-      return ret;
+      返回 ret;
     }
-  while ((r = lex ()) != -1)
+  当 ((r = 词法分析 ()) != -1)
     {
-      if (r == '}')
-	break;
-      if (r == ',' || r == ';')
-	continue;
-      if (r == TOK_NAME || r == TOK_STRING)
+      如果 (r == '}')
+	中断;
+      如果 (r == ',' || r == ';')
+	继续;
+      如果 (r == TOK_NAME || r == TOK_STRING)
 	{
-	  gen_cfglib_alias (cfg, l_buffer);
+	  生成配置库别名 (cfg, l_buffer);
 	}
-      else
-	printError ("Ignore token in alias of ,%s'.\n", tname);
+      否则
+	打印错误 ("Ignore token in alias of ,%s'.\n", tname);
     }
-  return ret;
+  返回 ret;
 }
 
-static int
-parseTableSub (const char *tname)
+静态 整数
+解析子表 (常量 字符 *tname)
 {
-  char **alias = NULL;
-  char **exps;
-  int r = lex ();
-  sCfgLib *cfg = gen_cfglib (tname);
-  while (r != '}')
+  字符 **alias = NULL;
+  字符 **exps;
+  整数 r = 词法分析 ();
+  sCfgLib *cfg = 生成配置库 (tname);
+  当 (r != '}')
     {
-      if (r == ';')
+      如果 (r == ';')
 	{
-	  r = lex ();
-	  continue;
+	  r = 词法分析 ();
+	  继续;
 	}
-      if (r != TOK_NAME)
+      如果 (r != TOK_NAME)
       {
-	printError ("Unknown content in ,%s'\n", tname);
-	break;
+	打印错误 ("Unknown content in ,%s'\n", tname);
+	中断;
       }
-      if (strcmp (l_buffer, "alias")  == 0)
+      如果 (strcmp (l_buffer, "alias")  == 0)
         {
-	  alias = parse_alias (cfg, &r, tname);
-	  if (r == -1)
-	    break;
+	  alias = 解析别名 (cfg, &r, tname);
+	  如果 (r == -1)
+	    中断;
         }
-      else if (strcmp (l_buffer, "export") == 0)
+      否则 如果 (strcmp (l_buffer, "export") == 0)
         {
-	  exps = parse_export (cfg, &r, tname);
-	  if (r == -1)
-	    break;
+	  exps = 解析导出 (cfg, &r, tname);
+	  如果 (r == -1)
+	    中断;
         }
-      else
+      否则
       {
-	printError ("Unknown command %s in ,%s'\n", l_buffer, tname);
-	while ((r = lex ()) != -1 && r != ';');
+	打印错误 ("Unknown command %s in ,%s'\n", l_buffer, tname);
+	当 ((r = 词法分析 ()) != -1 && r != ';');
       }
-      r = lex ();
+      r = 词法分析 ();
     }
-  if (r != '}')
+  如果 (r != '}')
     {
     }
-  return r;
+  返回 r;
 }
 
-static int
-parseTable (void)
+静态 整数
+解析表 (空)
 {
-  char *table_name;
-  int r = lex ();
+  字符 *table_name;
+  整数 r = 词法分析 ();
 
-  if (r == ';')
-    return 0;
+  如果 (r == ';')
+    返回 0;
 
-  switch (r)
+  开关 (r)
     {
-    case TOK_NAME:
-    case TOK_STRING:
+    情况 TOK_NAME:
+    情况 TOK_STRING:
       table_name = strdup (l_buffer);
-      break;
-    case -1:
-      return -1;
-    default:
-      printError ("Unexpected token.\n");
-      return 0;
+      中断;
+    情况 -1:
+      返回 -1;
+    默认:
+      打印错误 ("Unexpected token.\n");
+      返回 0;
     }
-  r = lex ();
-  if (r == '=')
-    r = lex ();
-  if (r != '{')
+  r = 词法分析 ();
+  如果 (r == '=')
+    r = 词法分析 ();
+  如果 (r != '{')
     {
-      printError ("Missing '{' after ,%s'\n", table_name);
+      打印错误 ("Missing '{' after ,%s'\n", table_name);
       free (table_name);
-      return 0;
+      返回 0;
     }
-  r = parseTableSub (table_name);
-  if (r != '}')
-    printError ("Missing '}' at end of ,%s'\n", table_name);
+  r = 解析子表 (table_name);
+  如果 (r != '}')
+    打印错误 ("Missing '}' at end of ,%s'\n", table_name);
   free (table_name);
-  return 0;
+  返回 0;
 }
 
-static void
-parseStmt (void)
+静态 空
+解析语句 (空)
 {
-  int r;
+  整数 r;
 
-  while ((r = parseTable ()) != -1)
+  当 ((r = 解析表 ()) != -1)
   {
   }
 }
 
 
-int
-genidl_read_config (const char *fname)
+整数
+读取配置 (常量 字符 *fname)
 {
-  if (!fname)
-    return -1;
+  如果 (!fname)
+    返回 -1;
   conf_fp = fopen (fname, "rb");
-  if (!conf_fp)
-    return -1;
-  l_buffer = (char *) malloc (129);
-  if (!l_buffer)
+  如果 (!conf_fp)
+    返回 -1;
+  l_buffer = (字符 *) malloc (129);
+  如果 (!l_buffer)
     {
       fclose (conf_fp);
-      return -1;
+      返回 -1;
     }
   l_max = 128;
   l_cur = 0;
   l_buffer[0] = 0;
   line_no = 1;
   seen_eof = 0;
-  parseStmt ();
+  解析语句 ();
   is_modified = 0;
   free (l_buffer);
   fclose (conf_fp);
-  return 0;
+  返回 0;
 }
 
-int
-genidl_save_config (const char *file)
+整数
+保存配置 (常量 字符 *file)
 {
   FILE *fp;
-  int ret;
+  整数 ret;
 
-  if (!genidl_ismodified_config ())
-    return 1;
-  if (!file)
-    return 0;
+  如果 (!配置已修改 ())
+    返回 1;
+  如果 (!file)
+    返回 0;
   fp = fopen (file, "wb");
-  ret = !genidl_save_config_fp (fp);
-  if (fp)
+  ret = !保存配置到文件 (fp);
+  如果 (fp)
     fclose (fp);
   is_modified = 0;
-  return ret;
+  返回 ret;
 }
 
-int
-genidl_save_config_fp (FILE *fp)
+整数
+保存配置到文件 (FILE *fp)
 {
   sCfgLib *h = cfg_head;
   sCfgAlias *alias;
   sCfgItem *item;
 
-  if (!fp)
-    return 1;
+  如果 (!fp)
+    返回 1;
   fprintf (fp, "/* Configuration of genidl tool.  */\n");
-  if (!h)
-    return 0;
-  do {
+  如果 (!h)
+    返回 0;
+  做 {
     alias = h->alias;
     item = h->item;
     fprintf (fp, "\"%s\" = {\n", h->name);
-    if (alias)
+    如果 (alias)
       {
         fprintf (fp,"  alias = {\n");
-        do {
+        做 {
           fprintf (fp, "    \"%s\"%s\n", alias->name, (alias->next != NULL ? "," : ""));
           alias = alias->next;
-        } while (alias);
+        } 当 (alias);
         fprintf (fp, "  };\n");
       }
-    if (item)
+    如果 (item)
       {
         fprintf (fp, "  export = {\n");
-        do {
+        做 {
           fprintf (fp, "    \"%s\" = \"%s\";\n", item->name, item->type);
           item = item->next;
-        } while (item);
+        } 当 (item);
         fprintf (fp, "  };\n");
       }
     fprintf (fp, "};\n\n");
     h = h->next;
-  } while (h != NULL);
-  return 0;
+  } 当 (h != NULL);
+  返回 0;
 }
 
-int
-genidl_ismodified_config (void)
+整数
+配置已修改 (空)
 {
-  return is_modified;
+  返回 is_modified;
 }
 
-int
-genidl_add_lib (const char *lib)
+整数
+添加库 (常量 字符 *lib)
 {
-  if (!lib || *lib == 0)
-    return 0;
-  if (gen_cfglib (lib))
-    return 1;
-  return 0;
+  如果 (!lib || *lib == 0)
+    返回 0;
+  如果 (生成配置库 (lib))
+    返回 1;
+  返回 0;
 }
 
-int
-genidl_add_lib_alias (const char *lib, const char *alias)
-{
-  sCfgLib *l;
-  if (!lib || *lib == 0 || !alias || *alias == 0)
-    return 0;
-  l = gen_cfglib (lib);
-  if (!l)
-    return 0;
-  if (gen_cfglib_alias (l, alias))
-    return 1;
-  return 0;
-}
-
-int
-genidl_add_lib_item (const char *lib, const char *name, const char *typ)
+整数
+添加库别名 (常量 字符 *lib, 常量 字符 *alias)
 {
   sCfgLib *l;
-  if (!lib || *lib == 0 || !name || *name == 0 || !typ || *typ == 0)
-    return 0;
-  l = gen_cfglib (lib);
-  if (!l)
-    return 0;
-  if (gen_cfglib_item (l, name, typ))
-    return 1;
-  return 0;
+  如果 (!lib || *lib == 0 || !alias || *alias == 0)
+    返回 0;
+  l = 生成配置库 (lib);
+  如果 (!l)
+    返回 0;
+  如果 (生成配置库别名 (l, alias))
+    返回 1;
+  返回 0;
 }
 
-const char *
-genidl_find_type (const char *lib, const char *name)
+整数
+添加库条目 (常量 字符 *lib, 常量 字符 *name, 常量 字符 *typ)
+{
+  sCfgLib *l;
+  如果 (!lib || *lib == 0 || !name || *name == 0 || !typ || *typ == 0)
+    返回 0;
+  l = 生成配置库 (lib);
+  如果 (!l)
+    返回 0;
+  如果 (生成配置库条目 (l, name, typ))
+    返回 1;
+  返回 0;
+}
+
+常量 字符 *
+查找类型 (常量 字符 *lib, 常量 字符 *name)
 {
   sCfgLib *l;
   sCfgItem *h;
-  char *is_tlb;
+  字符 *is_tlb;
 
-  if (!lib || *lib == 0)
-    return NULL;
+  如果 (!lib || *lib == 0)
+    返回 NULL;
   is_tlb = strstr (lib, ".tlb");
-  if (is_tlb)
+  如果 (is_tlb)
     {
       sCfgLib *r = cfg_head;
-      while (r != NULL)
+      当 (r != NULL)
 	{
-	  if (!strcmp (r->name, lib))
+	  如果 (!strcmp (r->name, lib))
 	    {
 	      sCfgAlias *a = r->alias;
-	      while (a != NULL)
+	      当 (a != NULL)
 		{
-		  const char *rs = genidl_find_type (a->name, name);
-		  if (rs != NULL)
-		    return rs;
+		  常量 字符 *rs = 查找类型 (a->name, name);
+		  如果 (rs != NULL)
+		    返回 rs;
 		  a = a->next;
 		}
 	    }
 	  r = r->next;
 	}
-      return NULL;
+      返回 NULL;
     }
-  l = has_cfglib (lib, 1);
-  if (!l)
-    return NULL;
-  h = has_cfglib_item (l, name);
-  if (!h)
-    return NULL;
-  return h->type;
+  l = 有配置库 (lib, 1);
+  如果 (!l)
+    返回 NULL;
+  h = 有配置库条目 (l, name);
+  如果 (!h)
+    返回 NULL;
+  返回 h->type;
 }
 
-int
-genidl_del_lib_item (const char *lib)
+整数
+删除库条目 (常量 字符 *lib)
 {
   sCfgLib *l;
   sCfgItem *h;
-  if (!lib || *lib == 0)
-    return 0;
-  l = gen_cfglib (lib);
-  if (!l)
-    return 1;
-  if (l->item == NULL)
-    return 1;
-  while ((h = l->item) != NULL)
+  如果 (!lib || *lib == 0)
+    返回 0;
+  l = 生成配置库 (lib);
+  如果 (!l)
+    返回 1;
+  如果 (l->item == NULL)
+    返回 1;
+  当 ((h = l->item) != NULL)
     {
       l->item = h->next;
-      if (h->type)
+      如果 (h->type)
         free (h->type);
       free (h);
     }
-  return 1;
+  返回 1;
 }
