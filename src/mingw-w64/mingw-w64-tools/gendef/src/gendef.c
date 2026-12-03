@@ -35,7 +35,7 @@
 #if ENABLE_DEBUG == 1
 #define PRDEBUG(ARG...)  fprintf(stderr,ARG)
 #else
-#define PRDEBUG(ARG...) do { } while(0)
+#define PRDEBUG(ARG...) 做 { } 当(0)
 #endif
 
 静态 空 解码修饰 (FILE *fp, 常量 字符 *n);
@@ -88,7 +88,7 @@ PIMAGE_NT_HEADERS64 gPEPDta;
 静态 整数 no_forward_output = 0; /* Set to one, if in .def files forwarders shouldn't be displayed.  */
 
 静态 Gendefopts *chain_ptr = NULL;
- __attribute__((noreturn)) 静态 空 显示用法 (空);
+ 属性((不返回)) 静态 空 显示用法 (空);
 静态 整数 解析选项 (常量 字符 *, 常量 字符 *);
 
 静态 整数
@@ -1130,7 +1130,7 @@ PIMAGE_NT_HEADERS64 gPEPDta;
 #endif
 
 静态 size_t
-取助记符(整数 *aCode,uint32_t pc,易变 uint32_t *jmp_pc, __attribute__((unused)) 常量 字符 *name, sImportname **ppimpname)
+取助记符(整数 *aCode,uint32_t pc,易变 uint32_t *jmp_pc, 属性((未使用)) 常量 字符 *name, sImportname **ppimpname)
 {
 #if ENABLE_DEBUG == 1
   静态 无符号 字符 lw[MAX_INSN_SAVE];
@@ -1335,4 +1335,4 @@ redo_switch:
 }
 
 // 入口符号 main 保留为中文函数 主函数 的链接别名。
-整数 main(整数 argc, 字符 **argv) __attribute__((alias("主函数")));
+整数 main(整数 argc, 字符 **argv) 属性((别名("主函数")));
