@@ -18,76 +18,76 @@
 #ifndef IMG_HXX
 #define IMG_HXX
 
-typedef struct file_image {
-  unsigned char *data;
+类型定义 结构体 file_image {
+  无符号 字符 *data;
   size_t data_len;
-  char *filename;
-  unsigned int is_modified : 1;
-  unsigned int want_save : 1;
+  字符 *filename;
+  无符号 整数 is_modified : 1;
+  无符号 整数 want_save : 1;
 } file_image;
 
-file_image *fimg_create (void);
-void fimg_free (file_image *pimg);
-void fimg_show_stats (const file_image *pimg);
-void fimg_dump_mem (const file_image *pimg, size_t len, FILE *out);
-int fimg_load (file_image *pimg, const char *fname);
-int fimg_rename (file_image *pimg, const char *newfname);
-int fimg_save_as (file_image *pimg, const char *fname, size_t length);
-int fimg_save (file_image *pimg);
-int fimg_resize (file_image *pimg, size_t new_size);
-file_image *fimg_clone (const file_image *pimg);
-int fimg_replace_at (file_image *pimg, const void *dta, size_t pos, size_t length);
-int fimg_insert_at (file_image *pimg, const void *dta, size_t pos, size_t length);
-int fimg_remove_at (file_image *pimg, size_t pos, size_t length);
+file_image *文件映像创建 (空);
+空 文件映像释放 (file_image *pimg);
+空 文件映像显示统计 (常量 file_image *pimg);
+空 文件映像转储内存 (常量 file_image *pimg, size_t len, FILE *out);
+整数 文件映像加载 (file_image *pimg, 常量 字符 *fname);
+整数 文件映像改名 (file_image *pimg, 常量 字符 *newfname);
+整数 文件映像另存为 (file_image *pimg, 常量 字符 *fname, size_t length);
+整数 文件映像保存 (file_image *pimg);
+整数 文件映像调整大小 (file_image *pimg, size_t new_size);
+file_image *文件映像克隆 (常量 file_image *pimg);
+整数 文件映像替换 (file_image *pimg, 常量 空 *dta, size_t pos, size_t length);
+整数 文件映像插入 (file_image *pimg, 常量 空 *dta, size_t pos, size_t length);
+整数 文件映像删除 (file_image *pimg, size_t pos, size_t length);
 
-unsigned char fimg_get_uchar_at (const file_image *pimg, size_t pos);
-int fimg_set_uchar_at (file_image *pimg, unsigned char val, size_t pos);
-unsigned short fimg_get_ushort_at (const file_image *pimg, size_t pos, int big_endian);
-int fimg_set_ushort_at (file_image *pimg, unsigned short val, size_t pos, int big_endian);
-unsigned int fimg_get_uint_at (const file_image *pimg, size_t pos, int big_endian);
-int fimg_set_uint_at (file_image *pimg, unsigned int val, size_t pos, int big_endian);
-unsigned long long fimg_get_uquad_at (const file_image *pimg, size_t pos, int big_endian);
-int fimg_set_uquad_at (file_image *pimg, unsigned long long val, size_t pos, int big_endian);
+无符号 字符 文件映像取字节 (常量 file_image *pimg, size_t pos);
+整数 文件映像置字节 (file_image *pimg, 无符号 字符 val, size_t pos);
+无符号 短整型 文件映像取短整型 (常量 file_image *pimg, size_t pos, 整数 big_endian);
+整数 文件映像置短整型 (file_image *pimg, 无符号 短整型 val, size_t pos, 整数 big_endian);
+无符号 整数 文件映像取整数 (常量 file_image *pimg, size_t pos, 整数 big_endian);
+整数 文件映像置整数 (file_image *pimg, 无符号 整数 val, size_t pos, 整数 big_endian);
+无符号 长整型 长整型 文件映像取长整数 (常量 file_image *pimg, size_t pos, 整数 big_endian);
+整数 文件映像置长整数 (file_image *pimg, 无符号 长整型 长整型 val, size_t pos, 整数 big_endian);
 
 #define FIMG_POS_END ~((size_t) 0)
 
-typedef struct pe_image {
+类型定义 结构体 pe_image {
   file_image *pimg;
   size_t start_pe;
   size_t size_pe;
-  struct {
-    unsigned short machine;
-    unsigned short numsecs;
-    unsigned int timestamp;
-    unsigned int pointer2SymTab;
-    unsigned int numSyms;
-    unsigned short szOptHdr;
-    unsigned short characteristics;
+  结构体 {
+    无符号 短整型 machine;
+    无符号 短整型 numsecs;
+    无符号 整数 timestamp;
+    无符号 整数 pointer2SymTab;
+    无符号 整数 numSyms;
+    无符号 短整型 szOptHdr;
+    无符号 短整型 characteristics;
   } pe_filehdr;
   size_t optional_hdr_pos;
   size_t section_list;
   size_t section_list_sz; /* Each section entry has 40 bytes size.  */
-  unsigned int is_64bit : 1;
-  unsigned int is_bigendian : 1;
+  无符号 整数 is_64bit : 1;
+  无符号 整数 is_bigendian : 1;
 } pe_image;
 
-pe_image *peimg_create (file_image *pimg);
-pe_image *peimg_load (const char *fname);
-void peimg_free (pe_image *ppeimg);
-void peimg_show (pe_image *ppeimg, FILE *outfp);
+pe_image *PE映像创建 (file_image *pimg);
+pe_image *PE映像加载 (常量 字符 *fname);
+空 PE映像释放 (pe_image *ppeimg);
+空 PE映像显示 (pe_image *ppeimg, FILE *outfp);
 
-void peimg_set_hdr_characeristics (pe_image *pe, unsigned short set, unsigned short mask);
-void peimg_set_hdr_opt_dll_characteristics (pe_image *pe, unsigned short set, unsigned short mask);
-void peimg_set_hdr_opt_subsystem (pe_image *pe, unsigned short subsystem);
+空 PE映像设置头特征 (pe_image *pe, 无符号 短整型 set, 无符号 短整型 mask);
+空 PE映像设置DLL特征 (pe_image *pe, 无符号 短整型 set, 无符号 短整型 mask);
+空 PE映像设置子系统 (pe_image *pe, 无符号 短整型 subsystem);
 
-#define PEIMG_GET_UCHAR(PEIMG, POS)  fimg_get_uchar_at ((PEIMG)->pimg, ((PEIMG)->start_pe + (POS)))
-#define PEIMG_GET_USHORT(PEIMG, POS)  fimg_get_ushort_at ((PEIMG)->pimg, ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
-#define PEIMG_GET_UINT(PEIMG, POS)  fimg_get_uint_at ((PEIMG)->pimg, ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
-#define PEIMG_GET_UQUAD(PEIMG, POS)  fimg_get_uquad_at ((PEIMG)->pimg, ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
+#define PEIMG_GET_UCHAR(PEIMG, POS)  文件映像取字节 ((PEIMG)->pimg, ((PEIMG)->start_pe + (POS)))
+#define PEIMG_GET_USHORT(PEIMG, POS)  文件映像取短整型 ((PEIMG)->pimg, ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
+#define PEIMG_GET_UINT(PEIMG, POS)  文件映像取整数 ((PEIMG)->pimg, ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
+#define PEIMG_GET_UQUAD(PEIMG, POS)  文件映像取长整数 ((PEIMG)->pimg, ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
 
-#define PEIMG_SET_UCHAR(PEIMG, POS, VAL)  fimg_set_uchar_at ((PEIMG)->pimg, (unsigned char) (VAL), ((PEIMG)->start_pe + (POS)))
-#define PEIMG_SET_USHORT(PEIMG, POS, VAL)  fimg_set_ushort_at ((PEIMG)->pimg, (unsigned short) (VAL), ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
-#define PEIMG_SET_UINT(PEIMG, POS, VAL)  fimg_set_uint_at ((PEIMG)->pimg, (unsigned int) (VAL), ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
-#define PEIMG_SET_UQUAD(PEIMG, POS, VAL)  fimg_set_uquad_at ((PEIMG)->pimg, (unsigned long long) (VAL), ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
+#define PEIMG_SET_UCHAR(PEIMG, POS, VAL)  文件映像置字节 ((PEIMG)->pimg, (无符号 字符) (VAL), ((PEIMG)->start_pe + (POS)))
+#define PEIMG_SET_USHORT(PEIMG, POS, VAL)  文件映像置短整型 ((PEIMG)->pimg, (无符号 短整型) (VAL), ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
+#define PEIMG_SET_UINT(PEIMG, POS, VAL)  文件映像置整数 ((PEIMG)->pimg, (无符号 整数) (VAL), ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
+#define PEIMG_SET_UQUAD(PEIMG, POS, VAL)  文件映像置长整数 ((PEIMG)->pimg, (无符号 长整型 长整型) (VAL), ((PEIMG)->start_pe + (POS)), (PEIMG)->is_bigendian)
 
 #endif

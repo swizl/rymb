@@ -23,58 +23,58 @@
 #include "img.h"
 
 pe_image *
-peimg_load (const char *fname)
+PE映像加载 (常量 字符 *fname)
 {
   pe_image *r;
-  file_image *fi = fimg_create ();
-  if (!fi)
-    return NULL;
-  if (!fimg_load (fi, fname))
+  file_image *fi = 文件映像创建 ();
+  如果 (!fi)
+    返回 NULL;
+  如果 (!文件映像加载 (fi, fname))
     {
-      fimg_free (fi);
-      return NULL;
+      文件映像释放 (fi);
+      返回 NULL;
     }
-  if ((r = peimg_create (fi)) != NULL)
-    return r;
-  fimg_free (fi);
-  return NULL;
+  如果 ((r = PE映像创建 (fi)) != NULL)
+    返回 r;
+  文件映像释放 (fi);
+  返回 NULL;
 }
 
-static size_t
-find_pe_hdr (file_image *fi)
+静态 size_t
+查找PE头 (file_image *fi)
 {
-  unsigned char m1, m2;
-  int lfanew;
-  m1 = fimg_get_uchar_at (fi, 0);
-  m2 = fimg_get_uchar_at (fi, 1);
-  if (m1 == 'P' && m2 == 'E')
+  无符号 字符 m1, m2;
+  整数 lfanew;
+  m1 = 文件映像取字节 (fi, 0);
+  m2 = 文件映像取字节 (fi, 1);
+  如果 (m1 == 'P' && m2 == 'E')
     {
       fprintf (stderr, "Starts with PE\n");
-      return 0;
+      返回 0;
     }
-  if (m1 != 'M' || m2 != 'Z')
-    return FIMG_POS_END;
-  if (fi->data_len < 256)
-    return FIMG_POS_END;
-  lfanew = (int) fimg_get_uint_at (fi, 60, 0);
-  if (lfanew <= 0 || (size_t) lfanew >= fi->data_len)
-    return FIMG_POS_END;
-  m1 = fimg_get_uchar_at (fi, lfanew);
-  m2 = fimg_get_uchar_at (fi, lfanew + 1);
-  if (m1 != 'P' || m2 != 'E')
-    return FIMG_POS_END;
-  m1 = fimg_get_uchar_at (fi, lfanew + 2);
-  m2 = fimg_get_uchar_at (fi, lfanew + 3);
-  if (m1 != 0 || m1 != m2)
-    return FIMG_POS_END;
-  return (size_t) lfanew;
+  如果 (m1 != 'M' || m2 != 'Z')
+    返回 FIMG_POS_END;
+  如果 (fi->data_len < 256)
+    返回 FIMG_POS_END;
+  lfanew = (整数) 文件映像取整数 (fi, 60, 0);
+  如果 (lfanew <= 0 || (size_t) lfanew >= fi->data_len)
+    返回 FIMG_POS_END;
+  m1 = 文件映像取字节 (fi, lfanew);
+  m2 = 文件映像取字节 (fi, lfanew + 1);
+  如果 (m1 != 'P' || m2 != 'E')
+    返回 FIMG_POS_END;
+  m1 = 文件映像取字节 (fi, lfanew + 2);
+  m2 = 文件映像取字节 (fi, lfanew + 3);
+  如果 (m1 != 0 || m1 != m2)
+    返回 FIMG_POS_END;
+  返回 (size_t) lfanew;
 }
 
-void
-peimg_set_hdr_characeristics (pe_image *pe, unsigned short set, unsigned short mask)
+空
+PE映像设置头特征 (pe_image *pe, 无符号 短整型 set, 无符号 短整型 mask)
 {
-  unsigned short flgs;
-  if (pe->is_64bit && (mask & 0x20) == 0)
+  无符号 短整型 flgs;
+  如果 (pe->is_64bit && (mask & 0x20) == 0)
     {
       fprintf (stderr, " Can't remove for PE+ the large-address-aware flag\n");
       mask |= 0x20;
@@ -82,13 +82,13 @@ peimg_set_hdr_characeristics (pe_image *pe, unsigned short set, unsigned short m
   flgs = pe->pe_filehdr.characteristics;
   flgs &= mask;
   flgs |= set;
-  if (flgs == pe->pe_filehdr.characteristics)
-    return;
+  如果 (flgs == pe->pe_filehdr.characteristics)
+    返回;
   PEIMG_SET_USHORT (pe, 22, flgs);
 }
 
-static int
-fill_pe_info (pe_image *pe)
+静态 整数
+填充PE信息 (pe_image *pe)
 {
   /* File header is 24 bytes long.  */
   pe->pe_filehdr.machine = PEIMG_GET_USHORT (pe, 4);
@@ -98,88 +98,88 @@ fill_pe_info (pe_image *pe)
   pe->pe_filehdr.numSyms = PEIMG_GET_UINT (pe, 16);
   pe->pe_filehdr.szOptHdr = PEIMG_GET_USHORT (pe, 20);
   pe->pe_filehdr.characteristics = PEIMG_GET_USHORT (pe, 22);
-  switch (pe->pe_filehdr.machine)
+  开关 (pe->pe_filehdr.machine)
     {
-    case 0x14c: /* i386 */
-    case 0x1c4: /* ARMNT */
+    情况 0x14c: /* i386 */
+    情况 0x1c4: /* ARMNT */
       pe->is_64bit = 0;
       pe->is_bigendian = 0;
-      break;
-    case 0x8664: /* x64 */
-    case 0xaa64: /* ARM64 */
+      中断;
+    情况 0x8664: /* x64 */
+    情况 0xaa64: /* ARM64 */
       pe->is_64bit = 1;
       pe->is_bigendian = 0;
-      break;
-    default:
+      中断;
+    默认:
       fprintf (stderr, "PE image for machince 0x%x not supported\n", pe->pe_filehdr.machine);
-      return 0;
+      返回 0;
     }
   pe->optional_hdr_pos = 24;
-  switch (PEIMG_GET_USHORT (pe, 24))
+  开关 (PEIMG_GET_USHORT (pe, 24))
     {
-    case 0x10b:
-      if (pe->is_64bit == 0)
-        break;
+    情况 0x10b:
+      如果 (pe->is_64bit == 0)
+        中断;
       fprintf (stderr, "PE+ image has invalid 32-bit optional header.\n");
-      return 0;
-    case 0x20b:
-      if (pe->is_64bit)
-        break;
+      返回 0;
+    情况 0x20b:
+      如果 (pe->is_64bit)
+        中断;
       fprintf (stderr, "PE image has invalid 64-bit optional header.\n");
-      return 0;
-    default:
+      返回 0;
+    默认:
       fprintf (stderr, "PE image has unknown optional header with magic 0x%x.\n",
         PEIMG_GET_USHORT (pe, 24));
-      return 0;
+      返回 0;
     }
   pe->section_list = pe->optional_hdr_pos + pe->pe_filehdr.szOptHdr;
   pe->section_list_sz = ((size_t) pe->pe_filehdr.numsecs) * 40;
-  return 1;
+  返回 1;
 }
 
 pe_image *
-peimg_create (file_image *pimg)
+PE映像创建 (file_image *pimg)
 {
   size_t pe_hdr;
   pe_image *r;
-  if (!pimg)
-    return NULL;
-  pe_hdr = find_pe_hdr (pimg);
-  if (pe_hdr == FIMG_POS_END)
-    return NULL;
+  如果 (!pimg)
+    返回 NULL;
+  pe_hdr = 查找PE头 (pimg);
+  如果 (pe_hdr == FIMG_POS_END)
+    返回 NULL;
   /* So we might have found a PE-image.  */
-  r = (pe_image *) malloc (sizeof (pe_image));
-  if (!r)
-    return NULL;
-  memset (r, 0, sizeof (pe_image));
+  r = (pe_image *) malloc (大小 (pe_image));
+  如果 (!r)
+    返回 NULL;
+  memset (r, 0, 大小 (pe_image));
   r->pimg = pimg;
   r->start_pe = pe_hdr;
   r->size_pe = pimg->data_len - pe_hdr;
-  if (!fill_pe_info (r))
+  如果 (!填充PE信息 (r))
     {
       free (r);
       r = NULL;
     }
-  return r;
+  返回 r;
 }  
 
-void
-peimg_free (pe_image *ppeimg)
+空
+PE映像释放 (pe_image *ppeimg)
 {
-  if (!ppeimg)
-    return;
-  if (ppeimg->pimg)
-    fimg_free (ppeimg->pimg);
-  memset (ppeimg, 0, sizeof (pe_image));
+  如果 (!ppeimg)
+    返回;
+  如果 (ppeimg->pimg)
+    文件映像释放 (ppeimg->pimg);
+  memset (ppeimg, 0, 大小 (pe_image));
   free (ppeimg);
 }
 
-void
-peimg_show (pe_image *ppeimg, FILE *outfp)
+空
+PE映像显示 (pe_image *ppeimg, FILE *outfp)
 {
-  unsigned short hdr_cha;
-  if (!ppeimg || !outfp)
-    return;
+  无符号 短整型 hdr_cha;
+  如果 (!ppeimg || !outfp)
+    返回;
   fprintf (outfp, "PE image \"%s\"\n  found at position %#"PRIxPTR" in file-image\n",
     ppeimg->pimg->filename, ppeimg->start_pe);
   fprintf (outfp, "  Image has size of %#"PRIxPTR" byte(s)\n", ppeimg->size_pe);
@@ -188,41 +188,41 @@ peimg_show (pe_image *ppeimg, FILE *outfp)
   fprintf (outfp, "  Image contains %u section(s)\n", ppeimg->pe_filehdr.numsecs);
   fprintf (outfp, "  Optional header-size is %u\n", ppeimg->pe_filehdr.szOptHdr);
   hdr_cha = ppeimg->pe_filehdr.characteristics;
-  if (hdr_cha != 0)
+  如果 (hdr_cha != 0)
     {
       fprintf (outfp, "  Characterstics:");
-      if ((hdr_cha & 1) != 0)
+      如果 ((hdr_cha & 1) != 0)
         fprintf (outfp, " relocs-stripped");
-      if ((hdr_cha & 2) != 0)
+      如果 ((hdr_cha & 2) != 0)
         fprintf (outfp, " executable");
-      if ((hdr_cha & 4) != 0)
+      如果 ((hdr_cha & 4) != 0)
         fprintf (outfp, " line-numbers-stripped");
-      if ((hdr_cha & 8) != 0)
+      如果 ((hdr_cha & 8) != 0)
         fprintf (outfp, " local-syms-stripped");
-      if ((hdr_cha & 16) != 0)
+      如果 ((hdr_cha & 16) != 0)
         fprintf (outfp, " aggressive-ws-trim");
-      if ((hdr_cha & 32) != 0)
+      如果 ((hdr_cha & 32) != 0)
         fprintf (outfp, " large-address-aware");
-      if ((hdr_cha & 0x80) != 0)
+      如果 ((hdr_cha & 0x80) != 0)
         fprintf (outfp, " bytes-reversed");
-      if ((hdr_cha & 0x100) != 0)
+      如果 ((hdr_cha & 0x100) != 0)
         fprintf (outfp, " 32-bit-machine");
-      if ((hdr_cha & 0x200) != 0)
+      如果 ((hdr_cha & 0x200) != 0)
         fprintf (outfp, " debug-stripped");
-      if ((hdr_cha & 0x400) != 0)
+      如果 ((hdr_cha & 0x400) != 0)
         fprintf (outfp, " removable-run-from-swap");
-      if ((hdr_cha & 0x800) != 0)
+      如果 ((hdr_cha & 0x800) != 0)
         fprintf (outfp, " net-run-from-swap");
-      if ((hdr_cha & 0x1000) != 0)
+      如果 ((hdr_cha & 0x1000) != 0)
         fprintf (outfp, " system");
-      if ((hdr_cha & 0x2000) != 0)
+      如果 ((hdr_cha & 0x2000) != 0)
         fprintf (outfp, " DLL");
-      if ((hdr_cha & 0x4000) != 0)
+      如果 ((hdr_cha & 0x4000) != 0)
         fprintf (outfp, " up-system-only");
-      if ((hdr_cha & 0x8000) != 0)
+      如果 ((hdr_cha & 0x8000) != 0)
         fprintf (outfp, " bytes-reversed-high");
       hdr_cha &= 0x40;
-      if (hdr_cha != 0)
+      如果 (hdr_cha != 0)
         fprintf (outfp, " unknown-flag-0x40");
       fprintf (outfp, "\n");
     }
@@ -235,14 +235,14 @@ peimg_show (pe_image *ppeimg, FILE *outfp)
       PEIMG_GET_UINT (ppeimg, ppeimg->optional_hdr_pos + 8),
       PEIMG_GET_UINT (ppeimg, ppeimg->optional_hdr_pos + 12),
       PEIMG_GET_UINT (ppeimg, ppeimg->optional_hdr_pos + 16));
-  if (ppeimg->is_64bit)
+  如果 (ppeimg->is_64bit)
     {
       fprintf (outfp,
         "  Bases: Code=0x%x ImageBase=%#"PRIxPTR"\n",
         PEIMG_GET_UINT (ppeimg, ppeimg->optional_hdr_pos + 20),
         (size_t)PEIMG_GET_UQUAD (ppeimg, ppeimg->optional_hdr_pos + 24));
     }
-  else
+  否则
     {
       fprintf (outfp,
         "  Bases: Code=0x%x Data=0x%x ImageBase=0x%x\n",
@@ -267,58 +267,58 @@ peimg_show (pe_image *ppeimg, FILE *outfp)
   fprintf (outfp, "  Checksum: 0x%x\n",
     PEIMG_GET_UINT (ppeimg, ppeimg->optional_hdr_pos + 64));
   fprintf (outfp, "  SubSystem: ");
-  switch (PEIMG_GET_USHORT (ppeimg, ppeimg->optional_hdr_pos + 68))
+  开关 (PEIMG_GET_USHORT (ppeimg, ppeimg->optional_hdr_pos + 68))
     {
-    case 0: fprintf (outfp, "Unknown (0)\n"); break;
-    case 1: fprintf (outfp, "Native (1)\n"); break;
-    case 2: fprintf (outfp, "Windows GUI (2)\n"); break;
-    case 3: fprintf (outfp, "Windows CUI (3)\n"); break;
-    case 5: fprintf (outfp, "OS/2 CUI (5)\n"); break;
-    case 7: fprintf (outfp, "Posix CUI (7)\n"); break;
-    case 8: fprintf (outfp, "Native Windows (8)\n"); break;
-    case 9: fprintf (outfp, "Windows CE GUI (9)\n"); break;
-    case 10: fprintf (outfp, "EFI Application (10)\n"); break;
-    case 11: fprintf (outfp, "EFI Service Driver (11)\n"); break;
-    case 12: fprintf (outfp, "EFI Runtime Driver (12)\n"); break;
-    case 13: fprintf (outfp, "EFI ROM (13)\n"); break;
-    case 14: fprintf (outfp, "XBOX (14)\n"); break;
-    case 16: fprintf (outfp, "Windows Boot Application (16)\n"); break;
-    default:
+    情况 0: fprintf (outfp, "Unknown (0)\n"); 中断;
+    情况 1: fprintf (outfp, "Native (1)\n"); 中断;
+    情况 2: fprintf (outfp, "Windows GUI (2)\n"); 中断;
+    情况 3: fprintf (outfp, "Windows CUI (3)\n"); 中断;
+    情况 5: fprintf (outfp, "OS/2 CUI (5)\n"); 中断;
+    情况 7: fprintf (outfp, "Posix CUI (7)\n"); 中断;
+    情况 8: fprintf (outfp, "Native Windows (8)\n"); 中断;
+    情况 9: fprintf (outfp, "Windows CE GUI (9)\n"); 中断;
+    情况 10: fprintf (outfp, "EFI Application (10)\n"); 中断;
+    情况 11: fprintf (outfp, "EFI Service Driver (11)\n"); 中断;
+    情况 12: fprintf (outfp, "EFI Runtime Driver (12)\n"); 中断;
+    情况 13: fprintf (outfp, "EFI ROM (13)\n"); 中断;
+    情况 14: fprintf (outfp, "XBOX (14)\n"); 中断;
+    情况 16: fprintf (outfp, "Windows Boot Application (16)\n"); 中断;
+    默认:
       fprintf (outfp, "Unkown (%u)\n", PEIMG_GET_USHORT (ppeimg, ppeimg->optional_hdr_pos + 68));
-      break;
+      中断;
     }
   hdr_cha = PEIMG_GET_USHORT (ppeimg, ppeimg->optional_hdr_pos + 70);
-  if (hdr_cha != 0)
+  如果 (hdr_cha != 0)
     {
       fprintf (outfp, "  Optional Characteristics:\n   ");
-      if ((hdr_cha & 0x20) != 0)
+      如果 ((hdr_cha & 0x20) != 0)
 	fprintf (outfp, " high-entropy-va");
-      if ((hdr_cha & 0x40) != 0)
+      如果 ((hdr_cha & 0x40) != 0)
         fprintf (outfp, " dynamic-base");
-      if ((hdr_cha & 0x80) != 0)
+      如果 ((hdr_cha & 0x80) != 0)
         fprintf (outfp, " force-integrity");
-      if ((hdr_cha & 0x100) != 0)
+      如果 ((hdr_cha & 0x100) != 0)
         fprintf (outfp, " nx-compatible");
-      if ((hdr_cha & 0x200) != 0)
+      如果 ((hdr_cha & 0x200) != 0)
         fprintf (outfp, " no-isolation");
-      if ((hdr_cha & 0x400) != 0)
+      如果 ((hdr_cha & 0x400) != 0)
         fprintf (outfp, " no-SEH");
-      if ((hdr_cha & 0x800) != 0)
+      如果 ((hdr_cha & 0x800) != 0)
         fprintf (outfp, " no-BIND");
-      if ((hdr_cha & 0x1000) != 0)
+      如果 ((hdr_cha & 0x1000) != 0)
 	fprintf (outfp, " app-container");
-      if ((hdr_cha & 0x2000) != 0)
+      如果 ((hdr_cha & 0x2000) != 0)
         fprintf (outfp, " wdm-Driver");
-      if ((hdr_cha & 0x4000) != 0)
+      如果 ((hdr_cha & 0x4000) != 0)
         fprintf (outfp, " control-flow-guard");
-      if ((hdr_cha & 0x8000) != 0)
+      如果 ((hdr_cha & 0x8000) != 0)
         fprintf (outfp, " terminal-server-aware");
       hdr_cha &= ~(0xbfef);
-      if (hdr_cha)
+      如果 (hdr_cha)
         fprintf (outfp, " unknown(0x%x)", hdr_cha);
       fprintf (outfp, "\n");
     }
-  if (ppeimg->is_64bit)
+  如果 (ppeimg->is_64bit)
     {
       fprintf (outfp, "Sizes Stack: Reserved:%#"PRIxPTR" Commit:%#"PRIxPTR"\n",
         (size_t)PEIMG_GET_UQUAD (ppeimg, ppeimg->optional_hdr_pos + 72),
@@ -330,7 +330,7 @@ peimg_show (pe_image *ppeimg, FILE *outfp)
         PEIMG_GET_UINT (ppeimg, ppeimg->optional_hdr_pos + 104),
         PEIMG_GET_UINT (ppeimg, ppeimg->optional_hdr_pos + 108));
     }
-  else
+  否则
     {
       fprintf (outfp, "Sizes Stack: Reserved:%#x Commit:%#x\n",
         PEIMG_GET_UINT (ppeimg, ppeimg->optional_hdr_pos + 72),
@@ -344,38 +344,38 @@ peimg_show (pe_image *ppeimg, FILE *outfp)
     }
 }
 
-void
-peimg_set_hdr_opt_subsystem (pe_image *pe, unsigned short subsystem)
+空
+PE映像设置子系统 (pe_image *pe, 无符号 短整型 subsystem)
 {
-  if (subsystem != PEIMG_GET_USHORT (pe, pe->optional_hdr_pos + 68))
+  如果 (subsystem != PEIMG_GET_USHORT (pe, pe->optional_hdr_pos + 68))
     PEIMG_SET_USHORT (pe, pe->optional_hdr_pos + 68, subsystem);
 }
 
-void
-peimg_set_hdr_opt_dll_characteristics (pe_image *pe, unsigned short set, unsigned short mask)
+空
+PE映像设置DLL特征 (pe_image *pe, 无符号 短整型 set, 无符号 短整型 mask)
 {
-  unsigned short flgs;
+  无符号 短整型 flgs;
 
   flgs = PEIMG_GET_USHORT (pe, pe->optional_hdr_pos + 70);
   flgs &= mask;
   flgs |= set;
-  if (flgs == PEIMG_GET_USHORT (pe, pe->optional_hdr_pos + 70))
-    return;
+  如果 (flgs == PEIMG_GET_USHORT (pe, pe->optional_hdr_pos + 70))
+    返回;
   PEIMG_SET_USHORT (pe, pe->optional_hdr_pos + 70, flgs);
 }
 
 #if 0
-int main(int argc, char **argv)
+整数 主函数(整数 argc, 字符 **argv)
 {
   pe_image *pe;
-  pe = peimg_load (argv[0]);
-  if (!pe)
+  pe = PE映像加载 (argv[0]);
+  如果 (!pe)
     {
       fprintf (stderr, "File not found, or no PE-image\n");
-      return 0;
+      返回 0;
     }
-  peimg_show (pe, stderr);
-  peimg_free (pe);
-  return 1;
+  PE映像显示 (pe, stderr);
+  PE映像释放 (pe);
+  返回 1;
 }
 #endif

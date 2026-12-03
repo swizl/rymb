@@ -23,339 +23,339 @@
 #include "img.h"
 
 file_image *
-fimg_create (void)
+文件映像创建 (空)
 {
-  file_image *r = (file_image *) malloc (sizeof (file_image));
-  if (r)
-    memset (r, 0, sizeof (file_image));
-  return r;
+  file_image *r = (file_image *) malloc (大小 (file_image));
+  如果 (r)
+    memset (r, 0, 大小 (file_image));
+  返回 r;
 }
 
-static void
-fimg_free_content (file_image *pimg)
+静态 空
+文件映像释放内容 (file_image *pimg)
 {
-  if (!pimg)
-    return;
-  if (pimg->data)
+  如果 (!pimg)
+    返回;
+  如果 (pimg->data)
     free (pimg->data);
-  if (pimg->filename)
+  如果 (pimg->filename)
     free (pimg->filename);
-  memset (pimg, 0, sizeof (file_image));
+  memset (pimg, 0, 大小 (file_image));
 }
 
-void
-fimg_free (file_image *pimg)
+空
+文件映像释放 (file_image *pimg)
 {
-  if (!pimg)
-    return;
-  if (pimg->want_save && pimg->is_modified)
-    fimg_save_as (pimg, pimg->filename, pimg->data_len);
-  fimg_free_content (pimg);
+  如果 (!pimg)
+    返回;
+  如果 (pimg->want_save && pimg->is_modified)
+    文件映像另存为 (pimg, pimg->filename, pimg->data_len);
+  文件映像释放内容 (pimg);
   free (pimg);
 }
 
-int fimg_load (file_image *pimg, const char *fname)
+整数 文件映像加载 (file_image *pimg, 常量 字符 *fname)
 {
   FILE *fp;
   size_t r;
 
   fp = fopen (fname, "rb");
-  if (!pimg || !fp)
-    return 0;
-  fimg_free_content (pimg);
+  如果 (!pimg || !fp)
+    返回 0;
+  文件映像释放内容 (pimg);
   pimg->filename = strdup (fname);
-  if (pimg->filename == NULL)
+  如果 (pimg->filename == NULL)
     {
       fclose (fp);
-      return 0;
+      返回 0;
     }
   fseek (fp, 0, SEEK_END);
   pimg->data_len = (size_t) ftell (fp);
   fseek (fp, 0, SEEK_SET);
-  if (pimg->data_len == FIMG_POS_END)
+  如果 (pimg->data_len == FIMG_POS_END)
     {
       fclose (fp);
-      fimg_free_content (pimg);
-      return 0;
+      文件映像释放内容 (pimg);
+      返回 0;
     }
-  if (pimg->data_len == 0)
+  如果 (pimg->data_len == 0)
     {
       fclose (fp);
-      return 1;
+      返回 1;
     }
-  pimg->data = (unsigned char *) malloc (pimg->data_len);
-  if (pimg->data == NULL)
+  pimg->data = (无符号 字符 *) malloc (pimg->data_len);
+  如果 (pimg->data == NULL)
     {
       fclose (fp);
-      fimg_free_content (pimg);
-      return 0;
+      文件映像释放内容 (pimg);
+      返回 0;
     }
   r = fread (pimg->data, 1, pimg->data_len, fp);
   fclose (fp);
-  return r == pimg->data_len;
+  返回 r == pimg->data_len;
 }
 
-int
-fimg_rename (file_image *pimg, const char *newfname)
+整数
+文件映像改名 (file_image *pimg, 常量 字符 *newfname)
 {
-  char *n = NULL;
-  if (!pimg)
-    return 0;
-  if (newfname)
+  字符 *n = NULL;
+  如果 (!pimg)
+    返回 0;
+  如果 (newfname)
     {
       n = strdup (newfname);
-      if (!n)
-        return 0;
+      如果 (!n)
+        返回 0;
     }
-  if (pimg->filename)
+  如果 (pimg->filename)
     free (pimg->filename);
   pimg->filename = n;
-  return 1;
+  返回 1;
 }
 
-int
-fimg_save_as (file_image *pimg, const char *fname, size_t length)
+整数
+文件映像另存为 (file_image *pimg, 常量 字符 *fname, size_t length)
 {
   FILE *fp;
 
-  if (!fname || *fname == 0)
-    return 0;
+  如果 (!fname || *fname == 0)
+    返回 0;
   fp = fopen (fname, "wb");
-  if (!fp)
-    return 0;
-  if (length != 0)
+  如果 (!fp)
+    返回 0;
+  如果 (length != 0)
     fwrite (pimg->data, 1, length, fp);
   fclose (fp);
   pimg->is_modified = 0;
-  return 1;
+  返回 1;
 }
 
-int fimg_save (file_image *pimg)
+整数 文件映像保存 (file_image *pimg)
 {
-  return fimg_save_as (pimg, pimg->filename, pimg->data_len);
+  返回 文件映像另存为 (pimg, pimg->filename, pimg->data_len);
 }
 
 file_image *
-fimg_clone (const file_image *pimg)
+文件映像克隆 (常量 file_image *pimg)
 {
-  file_image *r = fimg_create ();
+  file_image *r = 文件映像创建 ();
 
-  if (!r)
-    return NULL;
+  如果 (!r)
+    返回 NULL;
   r->filename = (pimg->filename ? strdup (pimg->filename) : NULL);
-  if (pimg->filename && r->filename == NULL)
+  如果 (pimg->filename && r->filename == NULL)
     {
-      fimg_free (r);
-      return NULL;
+      文件映像释放 (r);
+      返回 NULL;
     }
   r->data_len = pimg->data_len;
-  if (r->data_len)
+  如果 (r->data_len)
     {
-      r->data = (unsigned char *) malloc (r->data_len);
-      if (r->data == NULL)
+      r->data = (无符号 字符 *) malloc (r->data_len);
+      如果 (r->data == NULL)
         {
-	  fimg_free (r);
-	  return NULL;
+	  文件映像释放 (r);
+	  返回 NULL;
 	}
       memcpy (r->data, pimg->data, r->data_len);
     }
   r->is_modified = 1;
   r->want_save = 0;
-  return r;
+  返回 r;
 }
 
-int
-fimg_resize (file_image *pimg, size_t new_size)
+整数
+文件映像调整大小 (file_image *pimg, size_t new_size)
 {
-  unsigned char *h;
-  if (!pimg)
-    return 0;
-  if (pimg->data_len >= new_size)
+  无符号 字符 *h;
+  如果 (!pimg)
+    返回 0;
+  如果 (pimg->data_len >= new_size)
     {
       pimg->data_len = new_size;
       pimg->is_modified = 1;
-      return 1;
+      返回 1;
     }
-  h = (unsigned char *) realloc (pimg->data, new_size);
-  if (!h)
-    return 0;
+  h = (无符号 字符 *) realloc (pimg->data, new_size);
+  如果 (!h)
+    返回 0;
   pimg->data = h;
   memset (h + pimg->data_len, 0, (new_size - pimg->data_len));
   pimg->data_len = new_size;
   pimg->is_modified = 1;
-  return 1;
+  返回 1;
 }
   
-int
-fimg_replace_at (file_image *pimg, const void *dta, size_t pos, size_t length)
+整数
+文件映像替换 (file_image *pimg, 常量 空 *dta, size_t pos, size_t length)
 {
   size_t end = pos + length;
-  if (end > pimg->data_len)
+  如果 (end > pimg->data_len)
     {
-      if (!fimg_resize (pimg, end))
-        return 0;
+      如果 (!文件映像调整大小 (pimg, end))
+        返回 0;
     }
-  if (!length)
-    return 1;
-  if (!dta)
+  如果 (!length)
+    返回 1;
+  如果 (!dta)
     memset (pimg->data + pos, 0, length);
-  else
+  否则
     memcpy (pimg->data + pos, dta, length);
   pimg->is_modified = 1;
-  return 1;
+  返回 1;
 }
 
-int
-fimg_insert_at (file_image *pimg, const void *dta, size_t pos, size_t length)
+整数
+文件映像插入 (file_image *pimg, 常量 空 *dta, size_t pos, size_t length)
 {
   size_t new_size, old_end, sv_len = length;
-  if (!pimg)
-    return 0;
+  如果 (!pimg)
+    返回 0;
   new_size = pimg->data_len + length;
-  if (pos > pimg->data_len)
+  如果 (pos > pimg->data_len)
     length += pos - pimg->data_len;
-  if (!length)
-    return 1;
+  如果 (!length)
+    返回 1;
   old_end = pimg->data_len;
-  if (!fimg_resize (pimg,new_size))
-    return 0;
-  if (pos < old_end)
+  如果 (!文件映像调整大小 (pimg,new_size))
+    返回 0;
+  如果 (pos < old_end)
     memmove (pimg->data + pos + length, pimg->data + pos, (old_end - pos));
-  if (!dta && sv_len)
+  如果 (!dta && sv_len)
     memset (pimg->data + pos, 0, sv_len);
-  else if (dta && sv_len)
+  否则 如果 (dta && sv_len)
     memcpy (pimg->data + pos, dta, sv_len);
   pimg->is_modified = 1;
-  return 1;
+  返回 1;
 }
 
-int
-fimg_remove_at (file_image *pimg, size_t pos, size_t length)
+整数
+文件映像删除 (file_image *pimg, size_t pos, size_t length)
 {
   size_t emax = pos + length;
-  if (!pimg)
-    return 0;
-  if (pos > pimg->data_len)
-    return 1;
-  if (emax > pimg->data_len)
+  如果 (!pimg)
+    返回 0;
+  如果 (pos > pimg->data_len)
+    返回 1;
+  如果 (emax > pimg->data_len)
     length = pimg->data_len - pos;
-  if (!length)
-    return 1;
-  if (pimg->data_len > (pos + length))
+  如果 (!length)
+    返回 1;
+  如果 (pimg->data_len > (pos + length))
     memmove (pimg->data + pos, pimg->data + pos + length, (pimg->data_len - (pos + length)));
-  fimg_resize (pimg, pimg->data_len - length);
-  return 1;
+  文件映像调整大小 (pimg, pimg->data_len - length);
+  返回 1;
 }
 
-unsigned char
-fimg_get_uchar_at (const file_image *pimg, size_t pos)
+无符号 字符
+文件映像取字节 (常量 file_image *pimg, size_t pos)
 {
-  if (!pimg || pos >= pimg->data_len)
-    return 0;
-  return pimg->data[pos];
+  如果 (!pimg || pos >= pimg->data_len)
+    返回 0;
+  返回 pimg->data[pos];
 }
 
-int
-fimg_set_uchar_at (file_image *pimg, unsigned char val, size_t pos)
+整数
+文件映像置字节 (file_image *pimg, 无符号 字符 val, size_t pos)
 {
-  return fimg_replace_at (pimg, &val, pos, 1);
+  返回 文件映像替换 (pimg, &val, pos, 1);
 }
 
-unsigned short
-fimg_get_ushort_at (const file_image *pimg, size_t pos, int big_endian)
+无符号 短整型
+文件映像取短整型 (常量 file_image *pimg, size_t pos, 整数 big_endian)
 {
-  unsigned short r, r1;
-  r = (unsigned short) fimg_get_uchar_at (pimg, pos);
-  r1 = (unsigned short) fimg_get_uchar_at (pimg, pos + 1);
-  if (big_endian)
+  无符号 短整型 r, r1;
+  r = (无符号 短整型) 文件映像取字节 (pimg, pos);
+  r1 = (无符号 短整型) 文件映像取字节 (pimg, pos + 1);
+  如果 (big_endian)
     r <<= 8;
-  else
+  否则
     r1 <<= 8;
-  return r | r1;
+  返回 r | r1;
 }
 
-int
-fimg_set_ushort_at (file_image *pimg, unsigned short val, size_t pos, int big_endian)
+整数
+文件映像置短整型 (file_image *pimg, 无符号 短整型 val, size_t pos, 整数 big_endian)
 {
-  int r = 1;
-  if (big_endian)
+  整数 r = 1;
+  如果 (big_endian)
     {
-      r &= fimg_set_uchar_at (pimg, (unsigned char) ((val >> 8) & 0xff), pos);
-      r &= fimg_set_uchar_at (pimg, (unsigned char) (val & 0xff), pos + 1);
+      r &= 文件映像置字节 (pimg, (无符号 字符) ((val >> 8) & 0xff), pos);
+      r &= 文件映像置字节 (pimg, (无符号 字符) (val & 0xff), pos + 1);
     }
-  else
+  否则
     {
-      r &= fimg_set_uchar_at (pimg, (unsigned char) ((val >> 8) & 0xff), pos + 1);
-      r &= fimg_set_uchar_at (pimg, (unsigned char) (val & 0xff), pos);
+      r &= 文件映像置字节 (pimg, (无符号 字符) ((val >> 8) & 0xff), pos + 1);
+      r &= 文件映像置字节 (pimg, (无符号 字符) (val & 0xff), pos);
     }
-  return r;
+  返回 r;
 }
 
-unsigned int
-fimg_get_uint_at (const file_image *pimg, size_t pos, int big_endian)
+无符号 整数
+文件映像取整数 (常量 file_image *pimg, size_t pos, 整数 big_endian)
 {
-  unsigned int r1, r2;
-  r1 = (unsigned int) fimg_get_ushort_at (pimg, pos, big_endian);
-  r2 = (unsigned int) fimg_get_ushort_at (pimg, pos + 2, big_endian);
-  if (big_endian)
+  无符号 整数 r1, r2;
+  r1 = (无符号 整数) 文件映像取短整型 (pimg, pos, big_endian);
+  r2 = (无符号 整数) 文件映像取短整型 (pimg, pos + 2, big_endian);
+  如果 (big_endian)
     r1 <<= 16;
-  else
+  否则
     r2 <<= 16;
-  return r1 | r2;
+  返回 r1 | r2;
 }
 
-int
-fimg_set_uint_at (file_image *pimg, unsigned int val, size_t pos, int big_endian)
+整数
+文件映像置整数 (file_image *pimg, 无符号 整数 val, size_t pos, 整数 big_endian)
 {
-  int r = 1;
-  if (big_endian)
+  整数 r = 1;
+  如果 (big_endian)
     {
-      r &= fimg_set_ushort_at (pimg, (unsigned short) ((val >> 16) & 0xffff), pos, 1);
-      r &= fimg_set_ushort_at (pimg, (unsigned short) (val & 0xffff), pos + 2, 1);
+      r &= 文件映像置短整型 (pimg, (无符号 短整型) ((val >> 16) & 0xffff), pos, 1);
+      r &= 文件映像置短整型 (pimg, (无符号 短整型) (val & 0xffff), pos + 2, 1);
     }
-  else
+  否则
     {
-      r &= fimg_set_ushort_at (pimg, (unsigned short) ((val >> 16) & 0xffff), pos + 2, 0);
-      r &= fimg_set_ushort_at (pimg, (unsigned short) (val & 0xffff), pos, 0);
+      r &= 文件映像置短整型 (pimg, (无符号 短整型) ((val >> 16) & 0xffff), pos + 2, 0);
+      r &= 文件映像置短整型 (pimg, (无符号 短整型) (val & 0xffff), pos, 0);
     }
-  return r;
+  返回 r;
 }
 
-unsigned long long
-fimg_get_uquad_at (const file_image *pimg, size_t pos, int big_endian)
+无符号 长整型 长整型
+文件映像取长整数 (常量 file_image *pimg, size_t pos, 整数 big_endian)
 {
-  unsigned long long r1, r2;
+  无符号 长整型 长整型 r1, r2;
 
-  r1 = (unsigned long long) fimg_get_uint_at (pimg, pos, big_endian);
-  r2 = (unsigned long long) fimg_get_uint_at (pimg, pos + 4, big_endian);
-  if (big_endian)
+  r1 = (无符号 长整型 长整型) 文件映像取整数 (pimg, pos, big_endian);
+  r2 = (无符号 长整型 长整型) 文件映像取整数 (pimg, pos + 4, big_endian);
+  如果 (big_endian)
     r1 <<= 32;
-  else
+  否则
     r2 <<= 32;
-  return r1 | r2;
+  返回 r1 | r2;
 }
 
-int fimg_set_uquad_at (file_image *pimg, unsigned long long val, size_t pos, int big_endian)
+整数 文件映像置长整数 (file_image *pimg, 无符号 长整型 长整型 val, size_t pos, 整数 big_endian)
 {
-  int r = 1;
-  if (big_endian)
+  整数 r = 1;
+  如果 (big_endian)
     {
-      r &= fimg_set_uint_at (pimg, (unsigned short) ((val >> 32) & 0xffffffffULL), pos, 1);
-      r &= fimg_set_uint_at (pimg, (unsigned short) (val & 0xffffffffULL), pos + 4, 1);
+      r &= 文件映像置整数 (pimg, (无符号 短整型) ((val >> 32) & 0xffffffffULL), pos, 1);
+      r &= 文件映像置整数 (pimg, (无符号 短整型) (val & 0xffffffffULL), pos + 4, 1);
     }
-  else
+  否则
     {
-      r &= fimg_set_uint_at (pimg, (unsigned short) ((val >> 32) & 0xffffffffULL), pos + 4, 1);
-      r &= fimg_set_uint_at (pimg, (unsigned short) (val & 0xffffffffULL), pos, 1);
+      r &= 文件映像置整数 (pimg, (无符号 短整型) ((val >> 32) & 0xffffffffULL), pos + 4, 1);
+      r &= 文件映像置整数 (pimg, (无符号 短整型) (val & 0xffffffffULL), pos, 1);
     }
-  return r;
+  返回 r;
 }
 
-void
-fimg_show_stats (const file_image *pimg)
+空
+文件映像显示统计 (常量 file_image *pimg)
 {
   fprintf (stderr, "fimg: %p", pimg);
-  if (pimg)
+  如果 (pimg)
     {
       fprintf (stderr, "{ data:%p, len:%#"PRIxPTR", name:\"%s\", mod:%s, want_save:%s }",
         pimg->data, pimg->data_len, (pimg->filename ? pimg->filename : "<unnamed>"),
@@ -365,48 +365,48 @@ fimg_show_stats (const file_image *pimg)
   fprintf (stderr, "\n");
 }
 
-void
-fimg_dump_mem (const file_image *pimg, size_t len, FILE *out)
+空
+文件映像转储内存 (常量 file_image *pimg, size_t len, FILE *out)
 {
   size_t off = 0, i;
-  if (!pimg)
-    return;
-  while (off < len)
+  如果 (!pimg)
+    返回;
+  当 (off < len)
     {
       fprintf (out, "%#08"PRIXPTR":", off);
-      for (i = 0; i < 16 && off < len; i++, off++)
+      循环 (i = 0; i < 16 && off < len; i++, off++)
         {
-	  fprintf (out," %02X", fimg_get_uchar_at (pimg, off));
+	  fprintf (out," %02X", 文件映像取字节 (pimg, off));
 	}
       fprintf (out,"\n");
     }
 }
 
 #if 0
-int main (int argc,char **argv)
+整数 主函数 (整数 argc,字符 **argv)
 {
-  file_image *p = fimg_create ();
-  if (!fimg_load (p, argv[0]))
+  file_image *p = 文件映像创建 ();
+  如果 (!文件映像加载 (p, argv[0]))
     {
       fprintf (stderr, "Failed to load %s\n", argv[0]);
-      fimg_free (p);
-      return 0;
+      文件映像释放 (p);
+      返回 0;
     }
-  fimg_show_stats (p);
-  fimg_dump_mem (p, 32, stderr);
+  文件映像显示统计 (p);
+  文件映像转储内存 (p, 32, stderr);
   fprintf (stderr, "Remove leading 4 bytes\n");
-  fimg_remove_at (p, 0, 4);
-  fimg_show_stats (p);
-  fimg_dump_mem (p, 32, stderr);
+  文件映像删除 (p, 0, 4);
+  文件映像显示统计 (p);
+  文件映像转储内存 (p, 32, stderr);
   fprintf (stderr, "Remove at pos 2 the next 10 bytes\n");
-  fimg_remove_at (p, 2, 10);
-  fimg_show_stats (p);
-  fimg_dump_mem (p, 32, stderr);
+  文件映像删除 (p, 2, 10);
+  文件映像显示统计 (p);
+  文件映像转储内存 (p, 32, stderr);
   fprintf (stderr, "Remove at end-pos the next 10 bytes\n");
-  fimg_remove_at (p, p->data_len, 10);
-  fimg_show_stats (p);
-  fimg_dump_mem (p, 32, stderr);
-  fimg_free (p);
-  return 1;
+  文件映像删除 (p, p->data_len, 10);
+  文件映像显示统计 (p);
+  文件映像转储内存 (p, 32, stderr);
+  文件映像释放 (p);
+  返回 1;
 }
 #endif
