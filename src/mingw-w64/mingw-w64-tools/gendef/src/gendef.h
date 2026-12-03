@@ -108,7 +108,7 @@
 
 #pragma pack(1)
 
-typedef struct _IMAGE_DOS_HEADER {
+类型定义 结构体 _IMAGE_DOS_HEADER {
   uint16_t e_magic;
   uint16_t e_cblp;
   uint16_t e_cp;
@@ -130,7 +130,7 @@ typedef struct _IMAGE_DOS_HEADER {
   int32_t e_lfanew;
 } IMAGE_DOS_HEADER,*PIMAGE_DOS_HEADER;
 
-typedef struct _IMAGE_FILE_HEADER {
+类型定义 结构体 _IMAGE_FILE_HEADER {
   uint16_t Machine;
   uint16_t NumberOfSections;
   uint32_t TimeDateStamp;
@@ -140,12 +140,12 @@ typedef struct _IMAGE_FILE_HEADER {
   uint16_t Characteristics;
 } IMAGE_FILE_HEADER,*PIMAGE_FILE_HEADER;
 
-typedef struct _IMAGE_DATA_DIRECTORY {
+类型定义 结构体 _IMAGE_DATA_DIRECTORY {
   uint32_t VirtualAddress;
   uint32_t Size;
 } IMAGE_DATA_DIRECTORY,*PIMAGE_DATA_DIRECTORY;
 
-typedef struct _IMAGE_OPTIONAL_HEADER {
+类型定义 结构体 _IMAGE_OPTIONAL_HEADER {
   uint16_t Magic;
   uint8_t MajorLinkerVersion;
   uint8_t MinorLinkerVersion;
@@ -179,7 +179,7 @@ typedef struct _IMAGE_OPTIONAL_HEADER {
   IMAGE_DATA_DIRECTORY DataDirectory[IMAGE_NUMBEROF_DIRECTORY_ENTRIES];
 } IMAGE_OPTIONAL_HEADER32,*PIMAGE_OPTIONAL_HEADER32;
 
-typedef struct _IMAGE_OPTIONAL_HEADER64 {
+类型定义 结构体 _IMAGE_OPTIONAL_HEADER64 {
   uint16_t Magic;
   uint8_t MajorLinkerVersion;
   uint8_t MinorLinkerVersion;
@@ -212,29 +212,29 @@ typedef struct _IMAGE_OPTIONAL_HEADER64 {
   IMAGE_DATA_DIRECTORY DataDirectory[IMAGE_NUMBEROF_DIRECTORY_ENTRIES];
 } IMAGE_OPTIONAL_HEADER64,*PIMAGE_OPTIONAL_HEADER64;
 
-typedef struct _IMAGE_NT_HEADERS64 {
+类型定义 结构体 _IMAGE_NT_HEADERS64 {
   uint32_t Signature;
   IMAGE_FILE_HEADER FileHeader;
   IMAGE_OPTIONAL_HEADER64 OptionalHeader;
 } IMAGE_NT_HEADERS64,*PIMAGE_NT_HEADERS64;
 
-typedef struct _IMAGE_NT_HEADERS32 {
+类型定义 结构体 _IMAGE_NT_HEADERS32 {
   uint32_t Signature;
   IMAGE_FILE_HEADER FileHeader;
   IMAGE_OPTIONAL_HEADER32 OptionalHeader;
 } IMAGE_NT_HEADERS32,*PIMAGE_NT_HEADERS32;
 
 #ifdef _WIN64
-    typedef IMAGE_NT_HEADERS64 IMAGE_NT_HEADERS;
-    typedef PIMAGE_NT_HEADERS64 PIMAGE_NT_HEADERS;
+    类型定义 IMAGE_NT_HEADERS64 IMAGE_NT_HEADERS;
+    类型定义 PIMAGE_NT_HEADERS64 PIMAGE_NT_HEADERS;
 #else
-    typedef IMAGE_NT_HEADERS32 IMAGE_NT_HEADERS;
-    typedef PIMAGE_NT_HEADERS32 PIMAGE_NT_HEADERS;
+    类型定义 IMAGE_NT_HEADERS32 IMAGE_NT_HEADERS;
+    类型定义 PIMAGE_NT_HEADERS32 PIMAGE_NT_HEADERS;
 #endif
 
-typedef struct _IMAGE_SECTION_HEADER {
+类型定义 结构体 _IMAGE_SECTION_HEADER {
   uint8_t Name[IMAGE_SIZEOF_SHORT_NAME];
-  union {
+  联合体 {
     uint32_t PhysicalAddress;
     uint32_t VirtualSize;
   } Misc;
@@ -248,11 +248,11 @@ typedef struct _IMAGE_SECTION_HEADER {
   uint32_t Characteristics;
 } IMAGE_SECTION_HEADER,*PIMAGE_SECTION_HEADER;
 
-typedef struct _IMAGE_BASE_RELOCATION {
+类型定义 结构体 _IMAGE_BASE_RELOCATION {
   uint32_t VirtualAddress;
   uint32_t SizeOfBlock;
 } IMAGE_BASE_RELOCATION;
-typedef IMAGE_BASE_RELOCATION *PIMAGE_BASE_RELOCATION;
+类型定义 IMAGE_BASE_RELOCATION *PIMAGE_BASE_RELOCATION;
 
 #define IMAGE_SIZEOF_BASE_RELOCATION 8
 
@@ -266,7 +266,7 @@ typedef IMAGE_BASE_RELOCATION *PIMAGE_BASE_RELOCATION;
 #define IMAGE_REL_BASED_IA64_IMM64 9
 #define IMAGE_REL_BASED_DIR64 10
 
-typedef struct _IMAGE_EXPORT_DIRECTORY {
+类型定义 结构体 _IMAGE_EXPORT_DIRECTORY {
   uint32_t Characteristics;
   uint32_t TimeDateStamp;
   uint16_t MajorVersion;
@@ -280,30 +280,30 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
   uint32_t AddressOfNameOrdinals;
 } IMAGE_EXPORT_DIRECTORY,*PIMAGE_EXPORT_DIRECTORY;
 
-typedef struct _IMAGE_IMPORT_BY_NAME {
+类型定义 结构体 _IMAGE_IMPORT_BY_NAME {
   uint16_t Hint;
-  unsigned char Name[1];
+  无符号 字符 Name[1];
 } IMAGE_IMPORT_BY_NAME,*PIMAGE_IMPORT_BY_NAME;
 
-typedef struct _IMAGE_THUNK_DATA64 {
-  union {
+类型定义 结构体 _IMAGE_THUNK_DATA64 {
+  联合体 {
     uint64_t ForwarderString;
     uint64_t Function;
     uint64_t Ordinal;
     uint64_t AddressOfData;
   } u1;
 } IMAGE_THUNK_DATA64;
-typedef IMAGE_THUNK_DATA64 *PIMAGE_THUNK_DATA64;
+类型定义 IMAGE_THUNK_DATA64 *PIMAGE_THUNK_DATA64;
 
-typedef struct _IMAGE_THUNK_DATA32 {
-  union {
+类型定义 结构体 _IMAGE_THUNK_DATA32 {
+  联合体 {
     uint32_t ForwarderString;
     uint32_t Function;
     uint32_t Ordinal;
     uint32_t AddressOfData;
   } u1;
 } IMAGE_THUNK_DATA32;
-typedef IMAGE_THUNK_DATA32 *PIMAGE_THUNK_DATA32;
+类型定义 IMAGE_THUNK_DATA32 *PIMAGE_THUNK_DATA32;
 
 #define IMAGE_ORDINAL_FLAG64 0x8000000000000000ull
 #define IMAGE_ORDINAL_FLAG32 0x80000000
@@ -312,11 +312,11 @@ typedef IMAGE_THUNK_DATA32 *PIMAGE_THUNK_DATA32;
 #define IMAGE_SNAP_BY_ORDINAL64(Ordinal) ((Ordinal & IMAGE_ORDINAL_FLAG64)!=0)
 #define IMAGE_SNAP_BY_ORDINAL32(Ordinal) ((Ordinal & IMAGE_ORDINAL_FLAG32)!=0)
 
-typedef struct _IMAGE_IMPORT_DESCRIPTOR {
+类型定义 结构体 _IMAGE_IMPORT_DESCRIPTOR {
 #ifdef __GNUC__
   __extension__
 #endif
-  union {
+  联合体 {
     uint32_t Characteristics;
     uint32_t OriginalFirstThunk;
   };
@@ -326,35 +326,35 @@ typedef struct _IMAGE_IMPORT_DESCRIPTOR {
   uint32_t FirstThunk;
 } IMAGE_IMPORT_DESCRIPTOR;
 
-typedef struct gendefopts
+类型定义 结构体 gendefopts
 {
-  char *fninput;
-  char *fnoutput;
-  struct gendefopts *next;
+  字符 *fninput;
+  字符 *fnoutput;
+  结构体 gendefopts *next;
 } Gendefopts;
 
-typedef struct sExportname
+类型定义 结构体 sExportname
 {
-  struct sExportname *next;
-  char *name;
-  char *forward;
+  结构体 sExportname *next;
+  字符 *name;
+  字符 *forward;
   uint32_t ord;
   uint32_t func;
   uint32_t retpop;
-  int be64;
-  int beData;
+  整数 be64;
+  整数 beData;
 } sExportName;
 
-typedef struct sImportname {
-  struct sImportname *next;
+类型定义 结构体 sImportname {
+  结构体 sImportname *next;
   uint32_t addr_iat;
-  char *dll;
-  char *name;
+  字符 *dll;
+  字符 *name;
   uint16_t hint;
   uint16_t ord;
 } sImportname;
 
-typedef enum eOpCodeKind {
+类型定义 枚举 eOpCodeKind {
   c_ill=-1,c_EG,c_lb,c_lv,c_1,c_2,c_3,c_4,
   c_0f,c_ad,c_op,c_EGlv,c_EGlb,c_jxx,c_jxxv,
   c_O,
@@ -366,16 +366,16 @@ typedef enum eOpCodeKind {
   c_retn,c_retnlw
 } eOpCodeKind;
 
-typedef struct sAddresses {
+类型定义 结构体 sAddresses {
   uint32_t max;
   uint32_t cnt;
   uint32_t *ptrs;
   uint32_t idx;
 } sAddresses;
 
-int gendef_getsymbol_info (const char *dllname, const char *symbolname, int *isData, uint32_t *at);
-int gendef_addpath_def (const char *path);
-void gendef_no_include_current_dir (void);
+整数 取符号信息 (常量 字符 *dllname, 常量 字符 *symbolname, 整数 *isData, uint32_t *at);
+整数 添加符号定义路径 (常量 字符 *path);
+空 禁用当前目录查找 (空);
 
 #pragma pack()
 

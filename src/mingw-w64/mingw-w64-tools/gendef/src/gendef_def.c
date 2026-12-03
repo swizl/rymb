@@ -26,286 +26,286 @@
 #include "compat_string.h"
 #include "gendef.h"
 
-typedef struct sImpDef {
-  struct sImpDef *next;
-  char *name;
-  char *data;
+类型定义 结构体 sImpDef {
+  结构体 sImpDef *next;
+  字符 *name;
+  字符 *data;
   size_t length;
 } sImpDef;
 
-static sImpDef *theImpDef = NULL;
+静态 sImpDef *theImpDef = NULL;
 
-typedef struct sDefPaths {
-  struct sDefPaths *next;
-  char path[1];
+类型定义 结构体 sDefPaths {
+  结构体 sDefPaths *next;
+  字符 path[1];
 } sDefPaths;
 
-static sDefPaths *thePathDefs;
-static int theIncludeCurrentDir = 1;
+静态 sDefPaths *thePathDefs;
+静态 整数 theIncludeCurrentDir = 1;
 
-static int find_path_def (const char *path);
-static int add_path_def (const char *path);
+静态 整数 查找定义路径 (常量 字符 *path);
+静态 整数 追加定义路径 (常量 字符 *path);
 
-static sImpDef *is_def_loaded (const char *);
-static sImpDef *gendef_loaddef (const char *);
-static FILE *fopen_def (const char *name);
-static uint32_t get_uint32_by_str (const char *txt);
+静态 sImpDef *已加载定义 (常量 字符 *);
+静态 sImpDef *加载定义 (常量 字符 *);
+静态 FILE *打开定义文件 (常量 字符 *name);
+静态 uint32_t 按文本取32位无符号 (常量 字符 *txt);
 
-int
-gendef_getsymbol_info (const char *dllname, const char *symbolname, int *isData, uint32_t *at)
+整数
+取符号信息 (常量 字符 *dllname, 常量 字符 *symbolname, 整数 *isData, uint32_t *at)
 {
-  char *r1 = NULL, *r2 = NULL, *def;
+  字符 *r1 = NULL, *r2 = NULL, *def;
   sImpDef *id;
   size_t symlen;
-  int ret = 0;
+  整数 ret = 0;
 
-  if (!dllname)
-    return 0;
-  if (!symbolname || *symbolname == 0)
+  如果 (!dllname)
+    返回 0;
+  如果 (!symbolname || *symbolname == 0)
     {
-      char *h = strchr (dllname, '.');
-      if (!h)
-	return 0;
+      字符 *h = strchr (dllname, '.');
+      如果 (!h)
+	返回 0;
       r1 = strdup (h + 1);
-      if (*r1 == '#')
+      如果 (*r1 == '#')
 	{
-	  r2 = (char *) malloc (strlen (r1) + 5);
+	  r2 = (字符 *) malloc (strlen (r1) + 5);
 	  sprintf (r2, "ord_%s", r1 + 1);
 	  free (r1);
 	  r1 = r2;
 	}
       symbolname = r1;
-      r2 = (char *) malloc (strlen (dllname) + 5);
+      r2 = (字符 *) malloc (strlen (dllname) + 5);
       strcpy (r2, dllname);
       strcpy (strchr (r2, '.'), ".dll");
       dllname = r2;
     }
-  def = (char *) malloc (strlen (dllname) + 5);
+  def = (字符 *) malloc (strlen (dllname) + 5);
   strcpy (def, dllname);
   strlwr (def);
-  if (strchr (def, '.') == NULL)
+  如果 (strchr (def, '.') == NULL)
     strcat (def, ".def");
-  else
+  否则
     strcpy (strchr (def, '.'), ".def");
   symlen = strlen (symbolname);
-  id = gendef_loaddef (def);
-  if (id)
+  id = 加载定义 (def);
+  如果 (id)
     {
-      char *t = id->data;
-      while (t != NULL && *t != 0)
+      字符 *t = id->data;
+      当 (t != NULL && *t != 0)
 	{
 	  t = strchr (t, '\n');
-	  if (t)
+	  如果 (t)
 	    t++;
-	  if (t && strncmp (t, symbolname, symlen) == 0)
+	  如果 (t && strncmp (t, symbolname, symlen) == 0)
 	    {
-	      if ((t[symlen] > 0 && t[symlen] <= 0x20) || t[symlen] == '@')
+	      如果 ((t[symlen] > 0 && t[symlen] <= 0x20) || t[symlen] == '@')
 		{
 		  t += symlen + 1;
-		  *at = get_uint32_by_str (t);
-		  while (*t != 0 && *t != '\n')
+		  *at = 按文本取32位无符号 (t);
+		  当 (*t != 0 && *t != '\n')
 		    {
-		      if (!strncmp (t, "DATA", 4))
+		      如果 (!strncmp (t, "DATA", 4))
 			{
 			  *isData = 1;
-			  break;
+			  中断;
 			}
 		      t++;
 		    }
 		  ret = 1;
-		  break;
+		  中断;
 		}
 
 	    }
 	}
     }
-  if (def)
+  如果 (def)
     free (def);
-  if (r2 != NULL && r1 != r2)
+  如果 (r2 != NULL && r1 != r2)
     free (r2);
-  if (r1 != NULL)
+  如果 (r1 != NULL)
     free (r1);
-  return ret;
+  返回 ret;
 }
 
-static FILE *
-fopen_def (const char *name)
+静态 FILE *
+打开定义文件 (常量 字符 *name)
 {
   sDefPaths *l = thePathDefs;
   FILE *fp;
-  if (theIncludeCurrentDir && (fp = fopen (name, "rb")) != NULL)
-    return fp;
-  while (l != NULL)
+  如果 (theIncludeCurrentDir && (fp = fopen (name, "rb")) != NULL)
+    返回 fp;
+  当 (l != NULL)
     {
-      char *h = (char *) malloc (strlen (name) + strlen (l->path) + 1);
-      if (h)
+      字符 *h = (字符 *) malloc (strlen (name) + strlen (l->path) + 1);
+      如果 (h)
 	{
 	  strcpy (h, l->path);
 	  strcat (h, name);
 	  fp = fopen (h, "rb");
 	  free (h);
-	  if (fp)
-	    return fp;
+	  如果 (fp)
+	    返回 fp;
 	}
       l = l->next;
     }
-  return NULL;
+  返回 NULL;
 }
 
-static sImpDef *
-gendef_loaddef (const char *name)
+静态 sImpDef *
+加载定义 (常量 字符 *name)
 {
   sImpDef *n;
   FILE *fp;
-  char *lname;
+  字符 *lname;
   size_t len;
-  char *txt;
-  if (!name || *name == 0)
-    return NULL;
+  字符 *txt;
+  如果 (!name || *name == 0)
+    返回 NULL;
   lname = strdup (name);
-  if (!lname)
-    return NULL;
+  如果 (!lname)
+    返回 NULL;
   strlwr (lname);
-  n = is_def_loaded (lname);
-  if (n)
+  n = 已加载定义 (lname);
+  如果 (n)
     {
       free (lname);
-      return n;
+      返回 n;
     }
-  fp = fopen_def (name);
-  if (!fp)
+  fp = 打开定义文件 (name);
+  如果 (!fp)
     {
       free (lname);
-      return NULL;
+      返回 NULL;
     }
   fseek (fp, 0, SEEK_END);
   len = (size_t) ftell (fp);
   fseek (fp, 0, SEEK_SET);
-  txt = (char *) malloc (len + 1);
-  if (!txt)
+  txt = (字符 *) malloc (len + 1);
+  如果 (!txt)
     {
       fclose (fp);
       free (lname);
-      return NULL;
+      返回 NULL;
     }
-  if ((size_t) fread (txt, 1, len, fp) != len)
+  如果 ((size_t) fread (txt, 1, len, fp) != len)
     {
       fclose (fp);
       free (lname);
       free (txt);
-      return NULL;
+      返回 NULL;
     }
   fclose (fp);
   txt[len] = 0;
 
-  n = (sImpDef *) malloc (sizeof (sImpDef));
-  if (!n)
+  n = (sImpDef *) malloc (大小 (sImpDef));
+  如果 (!n)
     {
       free (lname);
       free (txt);
-      return NULL;
+      返回 NULL;
     }
-  memset (n, 0, sizeof (sImpDef));
+  memset (n, 0, 大小 (sImpDef));
   n->name = lname;
   n->data = txt;
   n->length = len;
   n->next = theImpDef;
   theImpDef = n;
-  return n;
+  返回 n;
 }
 
-static sImpDef *
-is_def_loaded (const char *dname)
+静态 sImpDef *
+已加载定义 (常量 字符 *dname)
 {
   sImpDef *h = theImpDef;
-  while (h != NULL)
+  当 (h != NULL)
     {
-      if (!strcasecmp (h->name, dname))
-	break;
+      如果 (!strcasecmp (h->name, dname))
+	中断;
       h = h->next;
     }
-  return h;
+  返回 h;
 }
 
-static uint32_t
-get_uint32_by_str (const char *txt)
+静态 uint32_t
+按文本取32位无符号 (常量 字符 *txt)
 {
   uint32_t ret = 0;
-  while (*txt != 0 && *txt >= '0' && *txt <= '9')
+  当 (*txt != 0 && *txt >= '0' && *txt <= '9')
     {
       ret *= 10;
       ret += (uint32_t) (txt[0] - '0');
       ++txt;
     }
-  return ret;
+  返回 ret;
 }
 
-int
-gendef_addpath_def (const char *path)
+整数
+添加符号定义路径 (常量 字符 *path)
 {
-  if (find_path_def (path))
-    return 1;
-  return add_path_def (path);
+  如果 (查找定义路径 (path))
+    返回 1;
+  返回 追加定义路径 (path);
 }
 
-static int
-find_path_def (const char *path)
+静态 整数
+查找定义路径 (常量 字符 *path)
 {
-  char *h, *p;
+  字符 *h, *p;
   sDefPaths *l = thePathDefs;
-  if (!l)
-    return 0;
-  h = (char *) malloc (strlen (path) + 2);
-  if (!h)
-    return 0;
+  如果 (!l)
+    返回 0;
+  h = (字符 *) malloc (strlen (path) + 2);
+  如果 (!h)
+    返回 0;
   strcpy (h, path);
-  for (p = h; *p != 0; p++)
-    if (p[0] == '\\')
+  循环 (p = h; *p != 0; p++)
+    如果 (p[0] == '\\')
       p[0] = '/';
-  if (p != h && p[-1] != '/')
+  如果 (p != h && p[-1] != '/')
     strcat (p, "/");
-  while (l != NULL)
+  当 (l != NULL)
     {
-      if (!strcmp (l->path, h))
+      如果 (!strcmp (l->path, h))
         {
 	  free (h);
-	  return 1;
+	  返回 1;
         }
       l = l->next;
     }
   free (h);
-  return 0;
+  返回 0;
 }
 
-static int
-add_path_def (const char *path)
+静态 整数
+追加定义路径 (常量 字符 *path)
 {
-  char *h, *p;
+  字符 *h, *p;
   sDefPaths *l;
-  h = (char *) malloc (strlen (path) + 2);
-  if (!h)
-    return 0;
+  h = (字符 *) malloc (strlen (path) + 2);
+  如果 (!h)
+    返回 0;
   strcpy (h, path);
-  for (p = h; *p != 0; p++)
-    if (p[0] == '\\')
+  循环 (p = h; *p != 0; p++)
+    如果 (p[0] == '\\')
       p[0] = '/';
-  if (p != h && p[-1] != '/')
+  如果 (p != h && p[-1] != '/')
     strcat (p, "/");
-  l = (sDefPaths *) malloc (sizeof (sDefPaths) + strlen (h) + 1);
-  if (!l)
+  l = (sDefPaths *) malloc (大小 (sDefPaths) + strlen (h) + 1);
+  如果 (!l)
     {
       free (h);
-      return 0;
+      返回 0;
     }
-  memset (l, 0, sizeof (sDefPaths));
+  memset (l, 0, 大小 (sDefPaths));
   strcpy (l->path, h);
   free (h);
   l->next = thePathDefs;
   thePathDefs = l;
-  return 1;
+  返回 1;
 }
 
-void gendef_no_include_current_dir (void)
+空 禁用当前目录查找 (空)
 {
   theIncludeCurrentDir = 0;
 }

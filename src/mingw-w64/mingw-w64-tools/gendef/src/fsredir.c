@@ -23,36 +23,36 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-static PVOID revert; /*revert pointer*/
-static HMODULE kernel32handle;
-typedef WINBOOL (__stdcall (*redirector))(PVOID *);
-typedef WINBOOL (__stdcall (*revertor))(PVOID);
-static redirector redirectorfunction; /*Wow64DisableWow64FsRedirection*/
-static revertor revertorfunction;     /*Wow64RevertWow64FsRedirection*/
+静态 PVOID revert; /*revert pointer*/
+静态 HMODULE kernel32handle;
+类型定义 WINBOOL (__stdcall (*redirector))(PVOID *);
+类型定义 WINBOOL (__stdcall (*revertor))(PVOID);
+静态 redirector redirectorfunction; /*Wow64DisableWow64FsRedirection*/
+静态 revertor revertorfunction;     /*Wow64RevertWow64FsRedirection*/
 
-static void undoredirect(void) {
+静态 空 撤销重定向(空) {
     revertorfunction(revert);
 }
 
-void doredirect(const int redir) {
-  if (redir) {
+空 执行重定向(常量 整数 redir) {
+  如果 (redir) {
     kernel32handle = GetModuleHandleW(L"kernel32.dll");
-    if (!kernel32handle) {
+    如果 (!kernel32handle) {
       fprintf(stderr, "kernel32.dll failed to load, failed to disable FS redirection.\n");
-      return;
+      返回;
     }
     redirectorfunction = (redirector)(INT_PTR)GetProcAddress(kernel32handle, "Wow64DisableWow64FsRedirection");
     revertorfunction = (revertor)(INT_PTR)GetProcAddress(kernel32handle, "Wow64RevertWow64FsRedirection");
-    if (!redirectorfunction || ! revertorfunction) {
+    如果 (!redirectorfunction || ! revertorfunction) {
       FreeLibrary(kernel32handle);
       fprintf(stderr, "Wow64DisableWow64FsRedirection or Wow64RevertWow64FsRedirection functions missing.\n");
-      return;
+      返回;
     }
-    if (!redirectorfunction(&revert)) {
+    如果 (!redirectorfunction(&revert)) {
       fprintf(stderr, "Wow64DisableWow64FsRedirection failed.\n");
-      return;
-    } else {
-      atexit(undoredirect);
+      返回;
+    } 否则 {
+      atexit(撤销重定向);
     }
   }
 }

@@ -20,7 +20,7 @@
 
 #if defined (_WIN32) || defined (__CYGWIN__)
 #define REDIRECTOR 1 /* Allow disabling win64 FS redirection */
-void doredirect(const int redir);
+空 执行重定向(常量 整数 redir);
 #endif
 
 #endif

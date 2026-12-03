@@ -25,13 +25,13 @@
 #include <ctype.h>
 #include "compat_string.h"
 
-char *strlwr(char *s) {
-	while (*s != '\0') {
+字符 *strlwr(字符 *s) {
+	当 (*s != '\0') {
 		*s = tolower(*s);
 		s++;
 	}
 
-	return s;
+	返回 s;
 }
 
 #endif /* HAVE_STRLWR */

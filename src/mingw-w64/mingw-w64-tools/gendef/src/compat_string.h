@@ -19,7 +19,7 @@
 #define __COMPAT_STRING_H
 
 #ifndef HAVE_STRLWR
-char *strlwr(char *);
+字符 *strlwr(字符 *);
 #endif /* HAVE_STRLWR */
 
 #endif /* __COMPAT_STRING_H */

@@ -38,146 +38,146 @@
 #define PRDEBUG(ARG...) do { } while(0)
 #endif
 
-static void decode_mangle (FILE *fp, const char *n);
-static int load_pep (void);
-static void do_pedef (void);
-static void do_pepdef (void);
-static void do_import_read32 (uint32_t va_imp, uint32_t sz_imp);
-static void do_export_read (uint32_t va_exp,uint32_t sz_exp,int be64);
-static void add_export_list (uint32_t ord,uint32_t func,const char *name, const char *forward,int be64,int beData);
-static void dump_def (void);
-static int disassembleRet (uint32_t func,uint32_t *retpop,const char *name, sImportname **ppimpname, int *seen_ret);
-static size_t getMemonic (int *aCode,uint32_t pc,volatile uint32_t *jmp_pc,const char *name, sImportname **ppimpname);
+静态 空 解码修饰 (FILE *fp, 常量 字符 *n);
+静态 整数 加载PE (空);
+静态 空 生成PE定义 (空);
+静态 空 生成PE加定义 (空);
+静态 空 读取导入表32 (uint32_t va_imp, uint32_t sz_imp);
+静态 空 读取导出表 (uint32_t va_exp,uint32_t sz_exp,整数 be64);
+静态 空 添加导出项 (uint32_t ord,uint32_t func,常量 字符 *name, 常量 字符 *forward,整数 be64,整数 beData);
+静态 空 输出定义 (空);
+静态 整数 反汇编返回 (uint32_t func,uint32_t *retpop,常量 字符 *name, sImportname **ppimpname, 整数 *seen_ret);
+静态 size_t 取助记符 (整数 *aCode,uint32_t pc,易变 uint32_t *jmp_pc,常量 字符 *name, sImportname **ppimpname);
 
-static sImportname *imp32_add (const char *dll, const char *name, uint32_t addr, uint16_t hint, uint16_t ord);
-static void imp32_free (void);
-static sImportname *imp32_findbyaddress (uint32_t addr);
+静态 sImportname *导入32添加 (常量 字符 *dll, 常量 字符 *name, uint32_t addr, uint16_t hint, uint16_t ord);
+静态 空 导入32释放 (空);
+静态 sImportname *导入32按地址查找 (uint32_t addr);
 
-static sImportname *theImports = NULL;
+静态 sImportname *theImports = NULL;
 
-static void *map_va (uint32_t va);
-static int is_data (uint32_t va);
-static int is_reloc (uint32_t va);
-static int has_atdecoration (void);
+静态 空 *映射虚拟地址 (uint32_t va);
+静态 整数 是数据 (uint32_t va);
+静态 整数 是重定位 (uint32_t va);
+静态 整数 有修饰符 (空);
 
-static int disassembleRetIntern (uint32_t pc, uint32_t *retpop, sAddresses *seen, sAddresses *stack,
-				 int *hasret, int *atleast_one, const char *name, sImportname **ppimpname);
-static sAddresses*init_addr (void);
-static void dest_addr (sAddresses *ad);
-static int push_addr (sAddresses *ad,uint32_t val);
-static int pop_addr (sAddresses *ad,uint32_t *val);
+静态 整数 反汇编返回内部 (uint32_t pc, uint32_t *retpop, sAddresses *seen, sAddresses *stack,
+				 整数 *hasret, 整数 *atleast_one, 常量 字符 *name, sImportname **ppimpname);
+静态 sAddresses*初始化地址集 (空);
+静态 空 销毁地址集 (sAddresses *ad);
+静态 整数 压入地址 (sAddresses *ad,uint32_t val);
+静态 整数 弹出地址 (sAddresses *ad,uint32_t *val);
 
-static sExportName *gExp = NULL;
-static sExportName *gExpTail = NULL;
-char *fninput;
-char *fnoutput;
-char *fndllname;
+静态 sExportName *gExp = NULL;
+静态 sExportName *gExpTail = NULL;
+字符 *fninput;
+字符 *fnoutput;
+字符 *fndllname;
 
 size_t gDta_size;
-unsigned char *gDta;
+无符号 字符 *gDta;
 PIMAGE_DOS_HEADER gMZDta;
 PIMAGE_NT_HEADERS32 gPEDta;
 PIMAGE_NT_HEADERS64 gPEPDta;
 
 #ifdef REDIRECTOR
-static int use_redirector = 0; /* Use/Disable FS redirector */
+静态 整数 use_redirector = 0; /* Use/Disable FS redirector */
 #endif
 
-static int std_output = 0;
-static int assume_stdcall = 0; /* Set to one, if function symbols should be assumed to have stdcall.  */
-static int no_forward_output = 0; /* Set to one, if in .def files forwarders shouldn't be displayed.  */
+静态 整数 std_output = 0;
+静态 整数 assume_stdcall = 0; /* Set to one, if function symbols should be assumed to have stdcall.  */
+静态 整数 no_forward_output = 0; /* Set to one, if in .def files forwarders shouldn't be displayed.  */
 
-static Gendefopts *chain_ptr = NULL;
- __attribute__((noreturn)) static void show_usage (void);
-static int opt_chain (const char *, const char *);
+静态 Gendefopts *chain_ptr = NULL;
+ __attribute__((noreturn)) 静态 空 显示用法 (空);
+静态 整数 解析选项 (常量 字符 *, 常量 字符 *);
 
-static int
-opt_chain (const char *opts, const char *next)
+静态 整数
+解析选项 (常量 字符 *opts, 常量 字符 *next)
 {
-  static Gendefopts *prev, *current;
-  char *r1, *r2;
+  静态 Gendefopts *prev, *current;
+  字符 *r1, *r2;
   
-  if (!strncmp (opts, "-", 2))
+  如果 (!strncmp (opts, "-", 2))
     {
       std_output = 1;
-      return 0;
+      返回 0;
     }
-  if (!strcmp (opts, "--help") || !strcmp (opts, "-h"))
+  如果 (!strcmp (opts, "--help") || !strcmp (opts, "-h"))
     {
-      show_usage();
-      return 0;
+      显示用法();
+      返回 0;
     }
-  if (!strcmp (opts, "--assume-stdcall") || !strcmp (opts, "-a"))
+  如果 (!strcmp (opts, "--assume-stdcall") || !strcmp (opts, "-a"))
     {
       assume_stdcall = 1;
-      return 0;
+      返回 0;
     }
-  if (!strcmp (opts, "--include-def-path") || !strcmp (opts, "-I"))
+  如果 (!strcmp (opts, "--include-def-path") || !strcmp (opts, "-I"))
     {
-      if (!next)
+      如果 (!next)
         {
 	  fprintf (stderr, "Error: %s expects path as next arguement.", opts);
-	  return 0;
+	  返回 0;
         }
-      gendef_addpath_def (next);
-      return 1;
+      添加符号定义路径 (next);
+      返回 1;
     }
-  if (!strcmp (opts, "--no-include-current-dir"))
+  如果 (!strcmp (opts, "--no-include-current-dir"))
     {
-      gendef_no_include_current_dir ();
-      return 0;
+      禁用当前目录查找 ();
+      返回 0;
     }
-  if (!strcmp (opts, "--no-forward-output") || !strcmp (opts, "-f"))
+  如果 (!strcmp (opts, "--no-forward-output") || !strcmp (opts, "-f"))
     {
       no_forward_output = 1;
-      return 0;
+      返回 0;
     }
 
 #ifdef REDIRECTOR
-  if (!strcmp (opts, "--disable-fs-redirector") || !strcmp (opts, "-r"))
+  如果 (!strcmp (opts, "--disable-fs-redirector") || !strcmp (opts, "-r"))
     {
       use_redirector = 1;
-      return 0;
+      返回 0;
     }
 #endif
 
-  current = malloc (sizeof(Gendefopts));
-  if (current)
+  current = malloc (大小(Gendefopts));
+  如果 (current)
     {
-      memset (current, 0, sizeof (Gendefopts));
+      memset (current, 0, 大小 (Gendefopts));
       current->next = NULL;
 
-      if (!prev)
+      如果 (!prev)
         chain_ptr = current;
-      else
+      否则
         prev->next = current;
       r1 = strrchr (opts,'/');
       r2 = strrchr (opts,'\\');
       current->fninput = strdup (opts);
       
-      if (!r1 && r2 != NULL)
+      如果 (!r1 && r2 != NULL)
         r1 = r2 + 1;
-      else if(r1 == NULL && r2 == NULL)
+      否则 如果(r1 == NULL && r2 == NULL)
         r1 = current->fninput;
-      else if (r2 != NULL && r1 != NULL && r1 < r2)
+      否则 如果 (r2 != NULL && r1 != NULL && r1 < r2)
         r1 = r2 + 1;
-      else
+      否则
         r1++;
-      current->fnoutput = (char *) malloc (strlen (current->fninput) + 5);
+      current->fnoutput = (字符 *) malloc (strlen (current->fninput) + 5);
       strcpy (current->fnoutput,r1);
 
       r1 = strrchr (current->fnoutput,'.');
-      if (r1)
+      如果 (r1)
         strcpy (r1,".def");
-      else
+      否则
         strcat (current->fnoutput,".def");
       prev = current;
    }
-  return 0;
+  返回 0;
 }
 
-void
-show_usage (void)
+空
+显示用法 (空)
 {
   fprintf (stderr, "Usage: gendef [OPTION]... [DLL]...\n");
   fprintf (stderr, "Dumps DLL exports information from PE32/PE32+ executables\n");
@@ -209,43 +209,43 @@ show_usage (void)
   exit (0);
 }
 
-int main(int argc,char **argv)
+整数 主函数(整数 argc,字符 **argv)
 {
-  int i;
+  整数 i;
   Gendefopts *opt, *next;
 
-  if (argc < 2)
+  如果 (argc < 2)
   {
-    show_usage ();
-    return 0;
+    显示用法 ();
+    返回 0;
   }
 
-  for (i = 1; i < argc; i++)
-    i += opt_chain (argv[i], ((i+1) < argc ? argv[i+1] : NULL));
+  循环 (i = 1; i < argc; i++)
+    i += 解析选项 (argv[i], ((i+1) < argc ? argv[i+1] : NULL));
 #ifdef REDIRECTOR
-  doredirect(use_redirector);
+  执行重定向(use_redirector);
 #endif
   opt = chain_ptr;
-  while (opt)
+  当 (opt)
     {
       fninput = opt->fninput;
       fnoutput = opt->fnoutput;
 
-      if (load_pep ())
+      如果 (加载PE ())
         {
-	  if (gPEDta || gPEPDta)
+	  如果 (gPEDta || gPEPDta)
 	    {
-	      if (gPEDta)
-		do_pedef ();
-	      else
-		do_pepdef ();
-	      dump_def ();
+	      如果 (gPEDta)
+		生成PE定义 ();
+	      否则
+		生成PE加定义 ();
+	      输出定义 ();
 	    }
 	}
-      if (fndllname)
+      如果 (fndllname)
 	free (fndllname);
       fndllname = NULL;
-      if (gDta)
+      如果 (gDta)
 	{
 	  free (gDta);
 	  gDta = NULL;
@@ -256,98 +256,98 @@ int main(int argc,char **argv)
       free(opt);
       opt = next;
     }
-  imp32_free ();
-  return 0;
+  导入32释放 ();
+  返回 0;
 }
 
-static int
-load_pep (void)
+静态 整数
+加载PE (空)
 {
   FILE *fp = fopen (fninput, "rb");
 
-  if (!fp)
+  如果 (!fp)
     {
       fprintf (stderr, "*** [%s] failed to open()\n", fninput);
-      return 0;
+      返回 0;
     }
   fseek (fp, 0, SEEK_END);
   gDta_size = (size_t) ftell (fp);
-  if (gDta_size > 0) {
+  如果 (gDta_size > 0) {
     fseek (fp,0,SEEK_SET);
-    gDta = (unsigned char *) malloc (gDta_size + 1);
-    if (gDta)
+    gDta = (无符号 字符 *) malloc (gDta_size + 1);
+    如果 (gDta)
       {
-        if (fread (gDta, gDta_size, 1, fp) != 1)
+        如果 (fread (gDta, gDta_size, 1, fp) != 1)
 	  {
 	    free (gDta);
 	    gDta = NULL;
 	  }
-	else
+	否则
           gDta[gDta_size] = 0;
     }
   }
   fclose (fp);
-  if (!gDta)
+  如果 (!gDta)
     {
       fprintf (stderr, "*** [%s] unable to allocate %lu bytes\n", fninput,
-	       (unsigned long) gDta_size);
-      return 0;
+	       (无符号 长整型) gDta_size);
+      返回 0;
     }
   gMZDta = (PIMAGE_DOS_HEADER) gDta;
-  if (gDta_size < sizeof(IMAGE_DOS_HEADER) || gDta[0]!='M' || gDta[1]!='Z'
+  如果 (gDta_size < 大小(IMAGE_DOS_HEADER) || gDta[0]!='M' || gDta[1]!='Z'
       || gMZDta->e_lfanew <= 0
       || gMZDta->e_lfanew >= (int32_t) gDta_size)
   {
     fprintf(stderr,"*** [%s] not a PE(+) file\n", fninput);
     free(gDta);
     gDta = NULL;
-    return 0;
+    返回 0;
   }
   gPEDta = (PIMAGE_NT_HEADERS32) &gDta[gMZDta->e_lfanew];
   gPEPDta = (PIMAGE_NT_HEADERS64) gPEDta;
-  if (gPEDta->Signature != IMAGE_NT_SIGNATURE)
+  如果 (gPEDta->Signature != IMAGE_NT_SIGNATURE)
     {
       fprintf (stderr, "*** [%s] no PE(+) signature\n", fninput);
       free (gDta);
       gDta = NULL;
       gPEPDta = NULL;
       gPEDta = NULL;
-      return 0;
+      返回 0;
     }
-  if (gPEDta->FileHeader.SizeOfOptionalHeader >= offsetof(IMAGE_OPTIONAL_HEADER32, DataDirectory)
+  如果 (gPEDta->FileHeader.SizeOfOptionalHeader >= offsetof(IMAGE_OPTIONAL_HEADER32, DataDirectory)
       && gPEDta->OptionalHeader.Magic == IMAGE_NT_OPTIONAL_HDR32_MAGIC)
     {
       gPEPDta = NULL;
       fprintf (stderr, " * [%s] Found PE image\n", fninput);
     }
-  else if (gPEDta->FileHeader.SizeOfOptionalHeader >= offsetof(IMAGE_OPTIONAL_HEADER32, DataDirectory)
+  否则 如果 (gPEDta->FileHeader.SizeOfOptionalHeader >= offsetof(IMAGE_OPTIONAL_HEADER32, DataDirectory)
       && gPEDta->OptionalHeader.Magic == 0 && gPEDta->FileHeader.Machine == 0x014c /* IMAGE_FILE_MACHINE_I386 */)
     {
       gPEPDta = NULL;
       fprintf (stderr, " * [%s] Found PE image for I386 with zeroed NT magic\n", fninput);
     }
-  else if (gPEPDta->FileHeader.SizeOfOptionalHeader >= offsetof(IMAGE_OPTIONAL_HEADER64, DataDirectory)
+  否则 如果 (gPEPDta->FileHeader.SizeOfOptionalHeader >= offsetof(IMAGE_OPTIONAL_HEADER64, DataDirectory)
     && gPEPDta->OptionalHeader.Magic == IMAGE_NT_OPTIONAL_HDR64_MAGIC)
     {
       gPEDta = NULL;
       fprintf (stderr, " * [%s] Found PE+ image\n", fninput);
     }
-  else
+  否则
     {
       free (gDta);
       gDta = NULL;
       fprintf (stderr, "*** [%s] no PE(+) optional header\n", fninput);
       gPEPDta = NULL;
       gPEDta = NULL;
-      return 0;
+      返回 0;
     }
-  return 1;
+  返回 1;
 }
 
-static int
-is_reserved_name (const char *name)
+静态 整数
+是保留名 (常量 字符 *name)
 {
-  static const char * const reserved_names[] = {
+  静态 常量 字符 * 常量 reserved_names[] = {
     /* PRIVATE symbols triggering LNK4104 error:
      * https://learn.microsoft.com/en-us/cpp/error-messages/tool-errors/linker-tools-warning-lnk4104
      */
@@ -373,226 +373,226 @@ is_reserved_name (const char *name)
   };
   size_t i;
 
-  for (i = 0; i < sizeof(reserved_names)/sizeof(*reserved_names); i++)
-    if (strcmp(name, reserved_names[i]) == 0)
-      return 1;
+  循环 (i = 0; i < 大小(reserved_names)/大小(*reserved_names); i++)
+    如果 (strcmp(name, reserved_names[i]) == 0)
+      返回 1;
 
-  return 0;
+  返回 0;
 }
 
-static int
-is_data (uint32_t va)
+静态 整数
+是数据 (uint32_t va)
 {
   PIMAGE_SECTION_HEADER sec;
   uint32_t sec_cnt,i;
 
   /* If export va is directly relocated, so it must be data.  */  
-  if (is_reloc (va))
-    return 1;
+  如果 (是重定位 (va))
+    返回 1;
   
-  if (gPEDta)
+  如果 (gPEDta)
     {
       sec_cnt = gPEDta->FileHeader.NumberOfSections;
       sec = IMAGE_FIRST_SECTION(gPEDta);
     }
-  else
+  否则
     {
       sec_cnt = gPEPDta->FileHeader.NumberOfSections;
       sec = IMAGE_FIRST_SECTION(gPEPDta);
     }
-  if (!sec)
-    return 0;
-  for (i = 0;i < sec_cnt;i++)
+  如果 (!sec)
+    返回 0;
+  循环 (i = 0;i < sec_cnt;i++)
     {
-      if (va >= sec[i].VirtualAddress && va < (sec[i].VirtualAddress+sec[i].Misc.VirtualSize))
-        break;
+      如果 (va >= sec[i].VirtualAddress && va < (sec[i].VirtualAddress+sec[i].Misc.VirtualSize))
+        中断;
     }
-  if (i == sec_cnt)
-    return 0; 
-  if ((sec[i].Characteristics & (IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_CNT_CODE)) != 0)
-    return 0;
-  if ((sec[i].Characteristics & IMAGE_SCN_MEM_DISCARDABLE) != 0)
-    return 1;
-  if ((sec[i].Characteristics & IMAGE_SCN_MEM_READ) ==0)
-    return 0;
-  if ((sec[i].Characteristics & (IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_CNT_UNINITIALIZED_DATA | IMAGE_SCN_LNK_COMDAT)) != 0)
-    return 1;
-  return 1;
+  如果 (i == sec_cnt)
+    返回 0; 
+  如果 ((sec[i].Characteristics & (IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_CNT_CODE)) != 0)
+    返回 0;
+  如果 ((sec[i].Characteristics & IMAGE_SCN_MEM_DISCARDABLE) != 0)
+    返回 1;
+  如果 ((sec[i].Characteristics & IMAGE_SCN_MEM_READ) ==0)
+    返回 0;
+  如果 ((sec[i].Characteristics & (IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_CNT_UNINITIALIZED_DATA | IMAGE_SCN_LNK_COMDAT)) != 0)
+    返回 1;
+  返回 1;
 }
 
-static int
-is_reloc (uint32_t va)
+静态 整数
+是重定位 (uint32_t va)
 {
   uint32_t va_rel = 0;
   uint32_t sz_rel = 0;
   uint32_t pos;
-  unsigned char *p;
+  无符号 字符 *p;
   PIMAGE_BASE_RELOCATION brel;
 
-  if (gPEDta)
+  如果 (gPEDta)
     {
-      if (gPEDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_BASERELOC)
+      如果 (gPEDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_BASERELOC)
         {
           va_rel = gPEDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_BASERELOC].VirtualAddress;
           sz_rel = gPEDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_BASERELOC].Size;
         }
     }
-  else
+  否则
     {
-      if (gPEPDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_BASERELOC)
+      如果 (gPEPDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_BASERELOC)
         {
           va_rel = gPEPDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_BASERELOC].VirtualAddress;
           sz_rel = gPEPDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_BASERELOC].Size;
         }
     }
-  if (va_rel == 0 || sz_rel < IMAGE_SIZEOF_BASE_RELOCATION)
-    return 0;
-  p = (unsigned char *) map_va (va_rel);
-  for (pos = 0; pos < sz_rel;)
+  如果 (va_rel == 0 || sz_rel < IMAGE_SIZEOF_BASE_RELOCATION)
+    返回 0;
+  p = (无符号 字符 *) 映射虚拟地址 (va_rel);
+  循环 (pos = 0; pos < sz_rel;)
     {
       uint16_t *r;
       uint32_t nums, j;
-      if ((sz_rel - pos) < IMAGE_SIZEOF_BASE_RELOCATION)
-        break;
+      如果 ((sz_rel - pos) < IMAGE_SIZEOF_BASE_RELOCATION)
+        中断;
       brel = (PIMAGE_BASE_RELOCATION) &p[pos];
-      if (brel->SizeOfBlock == 0)
-         break;
+      如果 (brel->SizeOfBlock == 0)
+         中断;
       pos += IMAGE_SIZEOF_BASE_RELOCATION;
       nums = (brel->SizeOfBlock - IMAGE_SIZEOF_BASE_RELOCATION) / 2;
       r = (uint16_t *) &p[pos];
-      if (va >= brel->VirtualAddress && va < (brel->VirtualAddress + 0x1008))
+      如果 (va >= brel->VirtualAddress && va < (brel->VirtualAddress + 0x1008))
         {
-          for (j = 0; j < nums; j++)
+          循环 (j = 0; j < nums; j++)
             {
               uint32_t relsz = 0;
               uint32_t offs = (uint32_t) (r[j] & 0xfff) + brel->VirtualAddress;
               uint16_t typ = (r[j] >> 12) & 0xf;
-              if (typ == IMAGE_REL_BASED_HIGHADJ)
+              如果 (typ == IMAGE_REL_BASED_HIGHADJ)
                 j++;
-              switch (typ)
+              开关 (typ)
                 {
-                case IMAGE_REL_BASED_HIGHLOW:
+                情况 IMAGE_REL_BASED_HIGHLOW:
                   relsz = 4;
-                  break;
-                case IMAGE_REL_BASED_DIR64:
+                  中断;
+                情况 IMAGE_REL_BASED_DIR64:
                   relsz = 8;
-                  break;
+                  中断;
                 }
-              if (relsz != 0 && va >= offs && va < (offs + relsz))
-                return 1;
+              如果 (relsz != 0 && va >= offs && va < (offs + relsz))
+                返回 1;
             }
         }
       pos += (brel->SizeOfBlock - IMAGE_SIZEOF_BASE_RELOCATION);
     }
-  return 0;
+  返回 0;
 }
 
-static void *
-map_va (uint32_t va)
+静态 空 *
+映射虚拟地址 (uint32_t va)
 {
   PIMAGE_SECTION_HEADER sec;
   uint32_t sec_cnt,sz,i;
-  char *dptr;
+  字符 *dptr;
 
-  if (gPEDta)
+  如果 (gPEDta)
     {
       sec_cnt = gPEDta->FileHeader.NumberOfSections;
       sec = IMAGE_FIRST_SECTION(gPEDta);
     }
-  else
+  否则
     {
       sec_cnt = gPEPDta->FileHeader.NumberOfSections;
       sec = IMAGE_FIRST_SECTION(gPEPDta);
     }
-  for (i = 0;i < sec_cnt;i++)
+  循环 (i = 0;i < sec_cnt;i++)
     {
       sz = sec[i].Misc.VirtualSize;
-      if (!sz) sz = sec[i].SizeOfRawData;
-      if (va >= sec[i].VirtualAddress && va < (sec[i].VirtualAddress+sz))
+      如果 (!sz) sz = sec[i].SizeOfRawData;
+      如果 (va >= sec[i].VirtualAddress && va < (sec[i].VirtualAddress+sz))
         {
-          dptr = (char *) &gDta[va-sec[i].VirtualAddress+sec[i].PointerToRawData];
-          return (void *)dptr;
+          dptr = (字符 *) &gDta[va-sec[i].VirtualAddress+sec[i].PointerToRawData];
+          返回 (空 *)dptr;
         }
     }
-  return NULL;
+  返回 NULL;
 }
 
 /* For pep we can take the exports itself, there is no additional decoration necessary.  */
-static void
-do_pepdef (void)
+静态 空
+生成PE加定义 (空)
 {
   uint32_t va_exp = 0;
   uint32_t sz_exp = 0;
 
-  if (gPEPDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_EXPORT)
+  如果 (gPEPDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_EXPORT)
     {
       va_exp = gPEPDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress;
       sz_exp = gPEPDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].Size;
     }
 
-  do_export_read (va_exp, sz_exp, 1);
+  读取导出表 (va_exp, sz_exp, 1);
 }
 
-static void
-do_pedef (void)
+静态 空
+生成PE定义 (空)
 {
   uint32_t va_exp = 0;
   uint32_t sz_exp = 0;
   uint32_t va_imp = 0;
   uint32_t sz_imp = 0;
 
-  if (gPEDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_EXPORT)
+  如果 (gPEDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_EXPORT)
     {
       va_exp = gPEDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress;
       sz_exp = gPEDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].Size;
     }
 
-  if (gPEDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_IMPORT)
+  如果 (gPEDta->OptionalHeader.NumberOfRvaAndSizes > IMAGE_DIRECTORY_ENTRY_IMPORT)
     {
       va_imp = gPEDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress;
       sz_imp = gPEDta->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].Size;
     }
 
-  imp32_free ();
-  do_import_read32 (va_imp, sz_imp);
-  do_export_read (va_exp, sz_exp, 0);
+  导入32释放 ();
+  读取导入表32 (va_imp, sz_imp);
+  读取导出表 (va_exp, sz_exp, 0);
 }
 
-static void
-do_import_read32 (uint32_t va_imp, uint32_t sz_imp)
+静态 空
+读取导入表32 (uint32_t va_imp, uint32_t sz_imp)
 {
   IMAGE_IMPORT_DESCRIPTOR *pid;
-  if (!sz_imp || !va_imp)
-    return;
-  pid = (IMAGE_IMPORT_DESCRIPTOR *) map_va (va_imp);
-  while (pid != NULL && sz_imp >= 20 && pid->Name != 0 && pid->OriginalFirstThunk != 0)
+  如果 (!sz_imp || !va_imp)
+    返回;
+  pid = (IMAGE_IMPORT_DESCRIPTOR *) 映射虚拟地址 (va_imp);
+  当 (pid != NULL && sz_imp >= 20 && pid->Name != 0 && pid->OriginalFirstThunk != 0)
     {
       uint32_t index = 0;
       PIMAGE_THUNK_DATA32 pIAT;
       PIMAGE_THUNK_DATA32 pFT;
-      char *imp_name = (char *) map_va (pid->Name);
+      字符 *imp_name = (字符 *) 映射虚拟地址 (pid->Name);
 
-      for (;;) {
-	char *fctname;
+      循环 (;;) {
+	字符 *fctname;
 	uint16_t hint;
 	uint16_t ord;
-	pIAT = (PIMAGE_THUNK_DATA32) map_va (pid->OriginalFirstThunk + index);
-	pFT = (PIMAGE_THUNK_DATA32) map_va (pid->FirstThunk + index);
-	if (pIAT->u1.Ordinal == 0 || pFT->u1.Ordinal == 0)
-	  break;
-	if (IMAGE_SNAP_BY_ORDINAL32 (pIAT->u1.Ordinal))
+	pIAT = (PIMAGE_THUNK_DATA32) 映射虚拟地址 (pid->OriginalFirstThunk + index);
+	pFT = (PIMAGE_THUNK_DATA32) 映射虚拟地址 (pid->FirstThunk + index);
+	如果 (pIAT->u1.Ordinal == 0 || pFT->u1.Ordinal == 0)
+	  中断;
+	如果 (IMAGE_SNAP_BY_ORDINAL32 (pIAT->u1.Ordinal))
 	{
 	  fctname = NULL;
 	  hint = 0;
 	  ord = IMAGE_ORDINAL32 (pIAT->u1.Ordinal);
 	}
-	else
+	否则
 	{
-	  fctname = (char *) map_va (pIAT->u1.Function + 2);
-	  hint = *((uint16_t *) map_va (pIAT->u1.Function));
+	  fctname = (字符 *) 映射虚拟地址 (pIAT->u1.Function + 2);
+	  hint = *((uint16_t *) 映射虚拟地址 (pIAT->u1.Function));
 	  ord = 0;
 	}
-	imp32_add (imp_name, fctname,
+	导入32添加 (imp_name, fctname,
 	  //pid->OriginalFirstThunk + index + gPEDta->OptionalHeader.ImageBase,
 	  pid->FirstThunk + index + gPEDta->OptionalHeader.ImageBase,
 	  hint, ord);
@@ -600,40 +600,40 @@ do_import_read32 (uint32_t va_imp, uint32_t sz_imp)
       }
       sz_imp -= 20;
       va_imp += 20;
-      if (sz_imp >= 20)
-	pid = (IMAGE_IMPORT_DESCRIPTOR *) map_va (va_imp);
+      如果 (sz_imp >= 20)
+	pid = (IMAGE_IMPORT_DESCRIPTOR *) 映射虚拟地址 (va_imp);
     }
 }
 
-static sImportname *
-imp32_findbyaddress (uint32_t addr)
+静态 sImportname *
+导入32按地址查找 (uint32_t addr)
 {
   sImportname *h = theImports;
-  while (h != NULL && h->addr_iat != addr)
+  当 (h != NULL && h->addr_iat != addr)
     h = h->next;
-  return h;
+  返回 h;
 }
 
-static void
-imp32_free (void)
+静态 空
+导入32释放 (空)
 {
-  while (theImports != NULL)
+  当 (theImports != NULL)
     {
       sImportname *h = theImports;
       theImports = theImports->next;
-      if (h->dll)
+      如果 (h->dll)
 	free (h->dll);
-      if (h->name)
+      如果 (h->name)
 	free (h->name);
       free (h);
     }
 }
 
-static sImportname *
-imp32_add (const char *dll, const char *name, uint32_t addr, uint16_t hint, uint16_t ord)
+静态 sImportname *
+导入32添加 (常量 字符 *dll, 常量 字符 *name, uint32_t addr, uint16_t hint, uint16_t ord)
 {
-  sImportname *n = (sImportname *) malloc (sizeof (sImportname));
-  memset (n, 0, sizeof (sImportname));
+  sImportname *n = (sImportname *) malloc (大小 (sImportname));
+  memset (n, 0, 大小 (sImportname));
   n->dll = strdup (dll);
   n->name = name ? strdup (name) : NULL;
   n->hint = hint;
@@ -641,11 +641,11 @@ imp32_add (const char *dll, const char *name, uint32_t addr, uint16_t hint, uint
   n->addr_iat = addr;
   n->next = theImports;
   theImports = n;
-  return n;
+  返回 n;
 }
 
-static void
-do_export_read (uint32_t va_exp, uint32_t sz_exp, int be64)
+静态 空
+读取导出表 (uint32_t va_exp, uint32_t sz_exp, 整数 be64)
 {
   uint32_t i;
   PIMAGE_EXPORT_DIRECTORY exp_dir;
@@ -653,49 +653,49 @@ do_export_read (uint32_t va_exp, uint32_t sz_exp, int be64)
   uint16_t *ordinals;
   uint32_t *name;
 
-  if (va_exp == 0 || sz_exp == 0)
-    return;
-  exp_dir = (PIMAGE_EXPORT_DIRECTORY) map_va (va_exp);
-  PRDEBUG(" * export directory at VA = 0x%x size=0x%x\n", (unsigned int) va_exp, (unsigned int) sz_exp);
-  fndllname = strdup ((char *) map_va (exp_dir->Name));
-  PRDEBUG(" * Name: %s\n * Base: %u\n", fndllname, (unsigned int) exp_dir->Base);
-  functions = (uint32_t *) map_va (exp_dir->AddressOfFunctions);
-  ordinals = (uint16_t *) map_va (exp_dir->AddressOfNameOrdinals);
-  name = (uint32_t *) map_va (exp_dir->AddressOfNames);
+  如果 (va_exp == 0 || sz_exp == 0)
+    返回;
+  exp_dir = (PIMAGE_EXPORT_DIRECTORY) 映射虚拟地址 (va_exp);
+  PRDEBUG(" * export directory at VA = 0x%x size=0x%x\n", (无符号 整数) va_exp, (无符号 整数) sz_exp);
+  fndllname = strdup ((字符 *) 映射虚拟地址 (exp_dir->Name));
+  PRDEBUG(" * Name: %s\n * Base: %u\n", fndllname, (无符号 整数) exp_dir->Base);
+  functions = (uint32_t *) 映射虚拟地址 (exp_dir->AddressOfFunctions);
+  ordinals = (uint16_t *) 映射虚拟地址 (exp_dir->AddressOfNameOrdinals);
+  name = (uint32_t *) 映射虚拟地址 (exp_dir->AddressOfNames);
   
-  for (i = 0;i < exp_dir->NumberOfFunctions;i++)
+  循环 (i = 0;i < exp_dir->NumberOfFunctions;i++)
     {
       uint32_t entryPointRVA = functions[i];
       uint32_t j;
-      char *fname;
+      字符 *fname;
       uint32_t ord;
       fname = NULL;
-      if (!entryPointRVA)
-        continue;
+      如果 (!entryPointRVA)
+        继续;
       ord = i + exp_dir->Base;
-      for (j = 0;j < exp_dir->NumberOfNames;j++)
-        if (ordinals[j]==i)
-          fname = (char *) map_va (name[j]);
-      if (entryPointRVA >= va_exp && entryPointRVA <= (va_exp + sz_exp))
-        add_export_list (ord, 0, fname,(char *) map_va (entryPointRVA), be64, 0);
-      else
-        add_export_list(ord, entryPointRVA, fname, NULL, be64, is_data (entryPointRVA));
+      循环 (j = 0;j < exp_dir->NumberOfNames;j++)
+        如果 (ordinals[j]==i)
+          fname = (字符 *) 映射虚拟地址 (name[j]);
+      如果 (entryPointRVA >= va_exp && entryPointRVA <= (va_exp + sz_exp))
+        添加导出项 (ord, 0, fname,(字符 *) 映射虚拟地址 (entryPointRVA), be64, 0);
+      否则
+        添加导出项(ord, entryPointRVA, fname, NULL, be64, 是数据 (entryPointRVA));
     }
 }
 
-static void
-add_export_list(uint32_t ord,uint32_t func,const char *name, const char *forward,int be64,int beData)
+静态 空
+添加导出项(uint32_t ord,uint32_t func,常量 字符 *name, 常量 字符 *forward,整数 be64,整数 beData)
 {
   sExportName *exp = NULL;
 
-  if (!name)
+  如果 (!name)
     name = "";
-  if (!forward)
+  如果 (!forward)
     forward = "";
-  exp = (sExportName *) malloc (sizeof (sExportName) + strlen (name) + strlen (forward) + 2);
-  if (!exp)
-    return;
-  exp->name = (char *) &exp[1];
+  exp = (sExportName *) malloc (大小 (sExportName) + strlen (name) + strlen (forward) + 2);
+  如果 (!exp)
+    返回;
+  exp->name = (字符 *) &exp[1];
   exp->forward = exp->name + strlen (name) + 1;
   strcpy (exp->name, name);
   strcpy (exp->forward, forward);
@@ -705,160 +705,160 @@ add_export_list(uint32_t ord,uint32_t func,const char *name, const char *forward
   exp->be64 = be64;
   exp->beData = beData;
   exp->retpop = (uint32_t)-1;
-  if (gExpTail)
+  如果 (gExpTail)
     gExpTail->next = exp;
-  else
+  否则
     gExp = exp;
   gExpTail = exp;
 }
 
-static void
-dump_def (void)
+静态 空
+输出定义 (空)
 {
   sExportName *exp;
   FILE *fp;
 
-  if (!fndllname || gExp == NULL)
-    return;
-  if (!std_output)
+  如果 (!fndllname || gExp == NULL)
+    返回;
+  如果 (!std_output)
     fp = fopen(fnoutput,"wt");
-  else
+  否则
     fp = stdout;
-  if(!fp) {
+  如果(!fp) {
     fprintf(stderr," * failed to create %s ...\n",fnoutput);
-    return;
+    返回;
   }
   fprintf (fp,";\n; Definition file of %s\n; Automatic generated by gendef %s\n; written by Kai Tietz 2008\n",
     fndllname, VERSION);
-  if (has_atdecoration ())
+  如果 (有修饰符 ())
     fprintf (fp,"; The def file has to be processed by --kill-at (-k) option of dlltool or ld\n");
   fprintf (fp,";\n");
   fprintf (fp,"LIBRARY \"%s\"\nEXPORTS\n",fndllname);
-  while ((exp = gExp) != NULL)
+  当 ((exp = gExp) != NULL)
     {
       sImportname *pimpname;
-      int seen_ret;
+      整数 seen_ret;
       seen_ret = 1;
       gExp = exp->next;
-      int name_has_at_suffix = 0;
-      int name_has_fastcall = 0;
-      if (exp->name[0] == '?' && exp->name[1] == '?')
+      整数 name_has_at_suffix = 0;
+      整数 name_has_fastcall = 0;
+      如果 (exp->name[0] == '?' && exp->name[1] == '?')
         {
-          if (!strncmp (exp->name, "??_7", 4))
+          如果 (!strncmp (exp->name, "??_7", 4))
 	    exp->beData = 1;
         }
       pimpname = NULL;
-      if (!exp->beData && !exp->be64 && exp->func != 0)
+      如果 (!exp->beData && !exp->be64 && exp->func != 0)
 	{
 	  seen_ret = 0;
-	  exp->beData = disassembleRet (exp->func, &exp->retpop, exp->name, &pimpname, &seen_ret);
+	  exp->beData = 反汇编返回 (exp->func, &exp->retpop, exp->name, &pimpname, &seen_ret);
         }
-      if (!exp->be64 && exp->retpop == (uint32_t) -1 && pimpname)
+      如果 (!exp->be64 && exp->retpop == (uint32_t) -1 && pimpname)
 	{
-	  int isD = 0;
+	  整数 isD = 0;
 	  uint32_t at = 0;
-	  if (gendef_getsymbol_info (pimpname->dll, pimpname->name, &isD, &at))
+	  如果 (取符号信息 (pimpname->dll, pimpname->name, &isD, &at))
 	    {
 	      exp->beData = isD;
-	      if (!isD)
+	      如果 (!isD)
 		exp->retpop = at;
 	    }
 	}
-      else if (exp->func == 0 && !exp->beData)
+      否则 如果 (exp->func == 0 && !exp->beData)
 	{
-	  int isD = 0;
+	  整数 isD = 0;
 	  uint32_t at = 0;
-	  if (gendef_getsymbol_info (exp->forward, NULL, &isD, &at))
+	  如果 (取符号信息 (exp->forward, NULL, &isD, &at))
 	    {
 	      exp->beData = isD;
-	      if (!isD)
+	      如果 (!isD)
 	        exp->retpop = at;
 	    }
 	}
 
-      if (exp->be64)
+      如果 (exp->be64)
         exp->retpop = 0;
 
-      if (exp->name[0] == '?')
+      如果 (exp->name[0] == '?')
         {
-          decode_mangle (fp, exp->name);
+          解码修饰 (fp, exp->name);
         }
 
-      if ((exp->name[0] == '_' || exp->name[0] == '@') && !exp->be64 && has_atdecoration())
+      如果 ((exp->name[0] == '_' || exp->name[0] == '@') && !exp->be64 && 有修饰符())
         {
-          char at_suffix[12];
-          unsigned int retpop = exp->retpop != (uint32_t) -1 ? exp->retpop : 0;
-          int name_len = strlen(exp->name);
-          if (exp->name[0] == '_')
+          字符 at_suffix[12];
+          无符号 整数 retpop = exp->retpop != (uint32_t) -1 ? exp->retpop : 0;
+          整数 name_len = strlen(exp->name);
+          如果 (exp->name[0] == '_')
             {
-              int at_suffix_len = sprintf(at_suffix, "@%u", retpop);
-              if (name_len > at_suffix_len && memcmp(&exp->name[name_len-at_suffix_len], at_suffix, at_suffix_len) == 0)
+              整数 at_suffix_len = sprintf(at_suffix, "@%u", retpop);
+              如果 (name_len > at_suffix_len && memcmp(&exp->name[name_len-at_suffix_len], at_suffix, at_suffix_len) == 0)
                 name_has_at_suffix = 1;
             }
-          else if (exp->name[0] == '@')
+          否则 如果 (exp->name[0] == '@')
             {
-              if (retpop == 0)
+              如果 (retpop == 0)
                 {
-                  if (name_len > 2 && exp->name[name_len-2] == '@' && (exp->name[name_len-1] == '0' || exp->name[name_len-1] == '4' || exp->name[name_len-1] == '8'))
+                  如果 (name_len > 2 && exp->name[name_len-2] == '@' && (exp->name[name_len-1] == '0' || exp->name[name_len-1] == '4' || exp->name[name_len-1] == '8'))
                     name_has_fastcall = 1;
                 }
-              else
+              否则
                 {
-                  int at_suffix_len = sprintf(at_suffix, "@%u", retpop+8);
-                  if (name_len > at_suffix_len && memcmp(&exp->name[name_len-at_suffix_len], at_suffix, at_suffix_len) == 0)
+                  整数 at_suffix_len = sprintf(at_suffix, "@%u", retpop+8);
+                  如果 (name_len > at_suffix_len && memcmp(&exp->name[name_len-at_suffix_len], at_suffix, at_suffix_len) == 0)
                     name_has_fastcall = 1;
                 }
             }
         }
-      if (exp->name[0] == 0)
-        fprintf (fp, "ord_%u", (unsigned int) exp->ord);
-      else
+      如果 (exp->name[0] == 0)
+        fprintf (fp, "ord_%u", (无符号 整数) exp->ord);
+      否则
         {
-          const char *quote = strchr (exp->name, '.') ? "\"" : "";
-          const char *import_name = exp->name;
-          if (name_has_at_suffix)
+          常量 字符 *quote = strchr (exp->name, '.') ? "\"" : "";
+          常量 字符 *import_name = exp->name;
+          如果 (name_has_at_suffix)
             import_name++;
           fprintf (fp, "%s%s%s", quote, import_name, quote);
         }
-      if (exp->retpop != (uint32_t) -1 && !exp->be64 && has_atdecoration() && exp->name[0] != '?' && !name_has_at_suffix && !name_has_fastcall)
-        fprintf(fp,"@%u", (unsigned int) exp->retpop);
+      如果 (exp->retpop != (uint32_t) -1 && !exp->be64 && 有修饰符() && exp->name[0] != '?' && !name_has_at_suffix && !name_has_fastcall)
+        fprintf(fp,"@%u", (无符号 整数) exp->retpop);
 
-      if (exp->func == 0 && no_forward_output == 0)
+      如果 (exp->func == 0 && no_forward_output == 0)
 	fprintf (fp, " = %s", exp->forward);
-      if (exp->name[0] == 0)
-        fprintf(fp," @%u NONAME", (unsigned int) exp->ord);
-      if (exp->beData)
+      如果 (exp->name[0] == 0)
+        fprintf(fp," @%u NONAME", (无符号 整数) exp->ord);
+      如果 (exp->beData)
         fprintf(fp," DATA");
 
-      if (is_reserved_name(exp->name))
+      如果 (是保留名(exp->name))
         fprintf(fp, " PRIVATE");
 
-      if (name_has_at_suffix || name_has_fastcall)
+      如果 (name_has_at_suffix || name_has_fastcall)
         {
-          const char *quote = strchr (exp->name, '.') ? "\"" : "";
+          常量 字符 *quote = strchr (exp->name, '.') ? "\"" : "";
           fprintf(fp, " == %s%s%s", quote, exp->name, quote);
         }
 
-      if (exp->retpop != (uint32_t) -1 && !exp->be64 && has_atdecoration() && exp->name[0] == '?')
-        fprintf(fp," ; has WINAPI (@%u)", (unsigned int) exp->retpop);
+      如果 (exp->retpop != (uint32_t) -1 && !exp->be64 && 有修饰符() && exp->name[0] == '?')
+        fprintf(fp," ; has WINAPI (@%u)", (无符号 整数) exp->retpop);
 
-      if (exp->name[0] != 0 && (exp->retpop != (uint32_t) -1 || (exp->retpop == 0 && exp->be64) || !has_atdecoration ()))
+      如果 (exp->name[0] != 0 && (exp->retpop != (uint32_t) -1 || (exp->retpop == 0 && exp->be64) || !有修饰符 ()))
 	{
 	}
-      else if (pimpname)
+      否则 如果 (pimpname)
         {
-          if (pimpname->name)
+          如果 (pimpname->name)
             fprintf (fp, " ; Check!!! return value is from %s in %s",
               pimpname->name, pimpname->dll);
-          else
+          否则
             fprintf (fp, " ; Check!!! return value is from ord %u in %s",
-              (unsigned int )pimpname->ord, pimpname->dll);
+              (无符号 整数 )pimpname->ord, pimpname->dll);
         }
-      else if (exp->func == 0 && !exp->beData)
+      否则 如果 (exp->func == 0 && !exp->beData)
 	{
 	  fprintf (fp, " ; Check!!! forwards to %s", exp->forward);
 	}
-      else if (seen_ret == 0 && !exp->beData)
+      否则 如果 (seen_ret == 0 && !exp->beData)
         {
 	  fprintf (fp, " ; Check!!! Couldn't determine function argument count. Function doesn't return.");
         }
@@ -866,120 +866,120 @@ dump_def (void)
       free (exp);
     }
   gExpTail=NULL;
-  if (!std_output)
+  如果 (!std_output)
     fclose(fp);
 }
 
-static sAddresses *
-init_addr (void)
+静态 sAddresses *
+初始化地址集 (空)
 {
-  sAddresses *r = (sAddresses*) malloc (sizeof (sAddresses));
+  sAddresses *r = (sAddresses*) malloc (大小 (sAddresses));
   r->max = 8;
   r->cnt = 0;
-  r->ptrs = (uint32_t *) malloc (sizeof (uint32_t) * 8);
+  r->ptrs = (uint32_t *) malloc (大小 (uint32_t) * 8);
   r->idx = 0;
-  return r;
+  返回 r;
 }
 
-static void
-dest_addr (sAddresses *ad)
+静态 空
+销毁地址集 (sAddresses *ad)
 {
   free (ad->ptrs);
   free (ad);
 }
 
-static int
-push_addr (sAddresses *ad, uint32_t val)
+静态 整数
+压入地址 (sAddresses *ad, uint32_t val)
 {
   uint32_t i;
 
-  for (i = 0;i < ad->cnt; i++)
+  循环 (i = 0;i < ad->cnt; i++)
     {
-      if (ad->ptrs[i] == val)
-        return 0;
+      如果 (ad->ptrs[i] == val)
+        返回 0;
     }
-  if (ad->max == ad->cnt)
+  如果 (ad->max == ad->cnt)
     {
-      uint32_t *p = (uint32_t *) malloc (sizeof (uint32_t) * (ad->max + 8));
+      uint32_t *p = (uint32_t *) malloc (大小 (uint32_t) * (ad->max + 8));
 
-      memcpy (p, ad->ptrs, sizeof (uint32_t) * ad->max);
+      memcpy (p, ad->ptrs, 大小 (uint32_t) * ad->max);
       ad->max += 8;
       free (ad->ptrs);
       ad->ptrs = p;
     }
   ad->ptrs[ad->cnt++] = val;
-  return 1;
+  返回 1;
 }
 
-static int
-pop_addr (sAddresses *ad, uint32_t *val)
+静态 整数
+弹出地址 (sAddresses *ad, uint32_t *val)
 {
-  if (!ad || ad->idx == ad->cnt)
-    return 0;
+  如果 (!ad || ad->idx == ad->cnt)
+    返回 0;
   ad->idx++;
   *val = ad->ptrs[ad->idx-1];
-  return 1;
+  返回 1;
 }
 
-static int
-has_atdecoration (void)
+静态 整数
+有修饰符 (空)
 {
-  return (gPEDta && gPEDta->FileHeader.Machine == 0x014c /* IMAGE_FILE_MACHINE_I386 */);
+  返回 (gPEDta && gPEDta->FileHeader.Machine == 0x014c /* IMAGE_FILE_MACHINE_I386 */);
 }
 
 /* exp->beData */
-static int
-disassembleRet (uint32_t func, uint32_t *retpop, const char *name, sImportname **ppimpname, int *seen_ret)
+静态 整数
+反汇编返回 (uint32_t func, uint32_t *retpop, 常量 字符 *name, sImportname **ppimpname, 整数 *seen_ret)
 {
-  sAddresses *seen = init_addr ();
-  sAddresses *stack = init_addr ();
+  sAddresses *seen = 初始化地址集 ();
+  sAddresses *stack = 初始化地址集 ();
   uint32_t pc;
-  int hasret = 0;
-  int atleast_one = 0;
+  整数 hasret = 0;
+  整数 atleast_one = 0;
 
-  if (!has_atdecoration())
+  如果 (!有修饰符())
   {
     *retpop = 0;
-    return 0;
+    返回 0;
   }
   *retpop = (uint32_t) -1;
-  push_addr (stack, func);
+  压入地址 (stack, func);
 
-  while (!hasret && pop_addr (stack,&pc))
+  当 (!hasret && 弹出地址 (stack,&pc))
     {
-      if (disassembleRetIntern (pc, retpop, seen, stack, &hasret, &atleast_one, name, ppimpname))
-        break;
+      如果 (反汇编返回内部 (pc, retpop, seen, stack, &hasret, &atleast_one, name, ppimpname))
+        中断;
     }
   *seen_ret = hasret;
-  dest_addr (seen);
-  dest_addr (stack);
-  return (atleast_one ? 0 : 1);
+  销毁地址集 (seen);
+  销毁地址集 (stack);
+  返回 (atleast_one ? 0 : 1);
 }
 
-static int
-disassembleRetIntern (uint32_t pc, uint32_t *retpop, sAddresses *seen, sAddresses *stack,
-		      int *hasret, int *atleast_one, const char *name, sImportname **ppimpname)
+静态 整数
+反汇编返回内部 (uint32_t pc, uint32_t *retpop, sAddresses *seen, sAddresses *stack,
+		      整数 *hasret, 整数 *atleast_one, 常量 字符 *name, sImportname **ppimpname)
 {
   size_t sz = 0;
-  int code = 0,break_it = 0;
-  volatile uint32_t tojmp = 0;
+  整数 code = 0,break_it = 0;
+  易变 uint32_t tojmp = 0;
 
-  while(1)
+  当(1)
     {
-      if (!push_addr (seen, pc))
-        return 0;
-      sz = getMemonic (&code, pc, &tojmp, name, ppimpname) & 0xffffffff;
-      if (!sz || code == c_ill)
+      如果 (!压入地址 (seen, pc))
+        返回 0;
+      sz = 取助记符 (&code, pc, &tojmp, name, ppimpname) & 0xffffffff;
+      如果 (!sz || code == c_ill)
         {
           PRDEBUG(" %s = 0x08%x ILL (%u) at least one==%d\n",name,
-		  (unsigned int) pc, (unsigned int) sz,atleast_one[0]);
+		  (无符号 整数) pc, (无符号 整数) sz,atleast_one[0]);
 #if ENABLE_DEBUG == 1
       {
-        unsigned char *ppc = (unsigned char *) map_va (pc);
+        无符号 字符 *ppc = (无符号 字符 *) 映射虚拟地址 (pc);
         size_t i;
 
-        fprintf (stderr, "%s(0x%x): ",name, (unsigned int) pc);
-        for (i = 0;i < sz; i++)
+        fprintf (stderr, "%s(0x%x): ",name, (无符号 整数) pc);
+        循环 (i = 0;i < sz; i++)
           {
             fprintf (stderr, "%s0x%x", (i == 0 ? " ":","), ppc[i]);
           }
@@ -987,15 +987,15 @@ disassembleRetIntern (uint32_t pc, uint32_t *retpop, sAddresses *seen, sAddresse
       }
       exit (0);
 #endif
-          break;
+          中断;
         }
 #if ENABLE_DEBUG == 1
       {
-        unsigned char *ppc = (unsigned char *) map_va (pc);
+        无符号 字符 *ppc = (无符号 字符 *) 映射虚拟地址 (pc);
         size_t i;
 
-        fprintf (stderr, "%s(0x%x): ",name, (unsigned int) pc);
-        for (i = 0;i < sz; i++)
+        fprintf (stderr, "%s(0x%x): ",name, (无符号 整数) pc);
+        循环 (i = 0;i < sz; i++)
           {
             fprintf (stderr, "%s0x%x", (i == 0 ? " ":","), ppc[i]);
           }
@@ -1005,35 +1005,35 @@ disassembleRetIntern (uint32_t pc, uint32_t *retpop, sAddresses *seen, sAddresse
       atleast_one[0] += 1;
       break_it = 0;
       pc += sz;
-      switch(code)
+      开关(code)
         {
-        case c_jmpnjb: case c_jmpnjv:
+        情况 c_jmpnjb: 情况 c_jmpnjv:
           pc = tojmp;
-          break;
-        case c_jxx:
-          push_addr (stack, tojmp);
-          break;
-        case c_jmpfap: case c_int3:
+          中断;
+        情况 c_jxx:
+          压入地址 (stack, tojmp);
+          中断;
+        情况 c_jmpfap: 情况 c_int3:
           break_it = 1;
-          break;
-        case c_iret: case c_retf: case c_retn:
+          中断;
+        情况 c_iret: 情况 c_retf: 情况 c_retn:
           *hasret = 1;
-          if (assume_stdcall)
+          如果 (assume_stdcall)
             *retpop = 0;
-          return 1;
-        case c_retflw: case c_retnlw:
+          返回 1;
+        情况 c_retflw: 情况 c_retnlw:
           *hasret = 1;
           *retpop = tojmp;
-          return 1;
+          返回 1;
         }
-      if (break_it)
-        break;
+      如果 (break_it)
+        中断;
     }
 
-  return 0;
+  返回 0;
 }
 
-static int opMap2[256] = {
+静态 整数 opMap2[256] = {
   c_EG,c_EG,c_EG,c_EG,c_1,c_1,c_ill,c_ill, /* 0x00-0x07 */
   c_1,c_1,c_ill,c_ill,c_ill,c_ill,c_ill,c_ill, /* 0x08-0x0f */
   c_EG,c_EG,c_EG,c_EG,c_EG,c_EG,c_EG,c_EG, /* 0x10-0x17 */
@@ -1068,7 +1068,7 @@ static int opMap2[256] = {
   c_EG,c_EG,c_EG,c_EG,c_EG,c_EG,c_EG,c_ill /* 0xf8-0xff */
 };
 
-static int opMap1[256] = {
+静态 整数 opMap1[256] = {
   c_EG,c_EG,c_EG,c_EG,c_lb,c_lv,c_1,c_1, /* 0x00-0x07 */
   c_EG,c_EG,c_EG,c_EG,c_lb,c_lv,c_1,c_0f, /* 0x08-0x0f */
   c_EG,c_EG,c_EG,c_EG,c_lb,c_lv,c_1,c_1, /* 0x10-0x17 */
@@ -1107,224 +1107,224 @@ static int opMap1[256] = {
 
 #define MAX_INSN_SAVE	20
 
-static void
-enter_save_insn (unsigned char *s, unsigned char b)
+静态 空
+进入保存指令 (无符号 字符 *s, 无符号 字符 b)
 {
-  int i;
-  for (i=0;i<MAX_INSN_SAVE-1;i++)
+  整数 i;
+  循环 (i=0;i<MAX_INSN_SAVE-1;i++)
     s[i]=s[i+1];
   s[MAX_INSN_SAVE-1]=b;
 }
 
-static void
-print_save_insn (const char *name, unsigned char *s)
+静态 空
+打印保存指令 (常量 字符 *name, 无符号 字符 *s)
 {
-  int i;
+  整数 i;
   
   PRDEBUG("From %s: ",name);
-  for (i=0;i<MAX_INSN_SAVE;i++)
+  循环 (i=0;i<MAX_INSN_SAVE;i++)
   {
-    PRDEBUG("%s0x%x",(i!=0 ? "," : ""), (unsigned int) s[i]);
+    PRDEBUG("%s0x%x",(i!=0 ? "," : ""), (无符号 整数) s[i]);
   }
 }
 #endif
 
-static size_t
-getMemonic(int *aCode,uint32_t pc,volatile uint32_t *jmp_pc, __attribute__((unused)) const char *name, sImportname **ppimpname)
+静态 size_t
+取助记符(整数 *aCode,uint32_t pc,易变 uint32_t *jmp_pc, __attribute__((unused)) 常量 字符 *name, sImportname **ppimpname)
 {
 #if ENABLE_DEBUG == 1
-  static unsigned char lw[MAX_INSN_SAVE];
+  静态 无符号 字符 lw[MAX_INSN_SAVE];
 #endif
-  unsigned char *p;
-  int addr_mode = 1;
-  int oper_mode = 1;
+  无符号 字符 *p;
+  整数 addr_mode = 1;
+  整数 oper_mode = 1;
   size_t sz = 0;
-  unsigned char b;
-  int tb1;
+  无符号 字符 b;
+  整数 tb1;
 
-  for(;;) {
-    p = (unsigned char *) map_va (pc + sz);
-    if (!p) { *aCode=c_ill; return 0; }
+  循环(;;) {
+    p = (无符号 字符 *) 映射虚拟地址 (pc + sz);
+    如果 (!p) { *aCode=c_ill; 返回 0; }
     b = p[0];
-    if (b==0x26 || b==0x2e || b==0x36 || b==0x3e || b==0x64 || b==0x65)
+    如果 (b==0x26 || b==0x2e || b==0x36 || b==0x3e || b==0x64 || b==0x65)
       ++sz;
-    else if (b==0x66) { oper_mode^=1; sz++; }
-    else if (b==0x67) { addr_mode^=1; sz++; }
-    else if (b==0xf2 || b==0xf3 || b==0xf0) sz++;
-    else break;
+    否则 如果 (b==0x66) { oper_mode^=1; sz++; }
+    否则 如果 (b==0x67) { addr_mode^=1; sz++; }
+    否则 如果 (b==0xf2 || b==0xf3 || b==0xf0) sz++;
+    否则 中断;
   }
   sz++;
-  tb1=opMap1[(unsigned int) b];
+  tb1=opMap1[(无符号 整数) b];
   
 redo_switch:
 #if ENABLE_DEBUG == 1
-  if (tb1!=c_ill) { enter_save_insn(lw,b); }
+  如果 (tb1!=c_ill) { 进入保存指令(lw,b); }
 #endif
-  switch (tb1) {
-  case c_ill:
+  开关 (tb1) {
+  情况 c_ill:
 #if ENABLE_DEBUG == 1
-    print_save_insn (name, lw);
-    PRDEBUG(" 0x%x illegal ", (unsigned int) b);
+    打印保存指令 (name, lw);
+    PRDEBUG(" 0x%x illegal ", (无符号 整数) b);
 #endif
-    *aCode=c_ill; return 0;
-  case c_4: sz++;/* fallthru */
-  case c_3: sz++;/* fallthru */
-  case c_lb:
-  case c_2: sz++;/* fallthru */
-  case c_retn: case c_retf:
-  case c_iret: case c_int3:
-  case c_ad: case c_op:
-  case c_1: *aCode=tb1; return sz;
-  case c_lv:
-    if (oper_mode) sz+=4;
-    else sz+=2;
-    *aCode=tb1; return sz;
-  case c_O: case c_calljv:
-    if (addr_mode) sz+=4;
-    else sz+=2;
-    *aCode=tb1; return sz;
-  case c_EG: case c_EGlv: case c_EGlb: case c_g4: case c_EGg3v: case c_EGg3b:
-    p = (unsigned char *) map_va (pc + sz);
+    *aCode=c_ill; 返回 0;
+  情况 c_4: sz++;/* fallthru */
+  情况 c_3: sz++;/* fallthru */
+  情况 c_lb:
+  情况 c_2: sz++;/* fallthru */
+  情况 c_retn: 情况 c_retf:
+  情况 c_iret: 情况 c_int3:
+  情况 c_ad: 情况 c_op:
+  情况 c_1: *aCode=tb1; 返回 sz;
+  情况 c_lv:
+    如果 (oper_mode) sz+=4;
+    否则 sz+=2;
+    *aCode=tb1; 返回 sz;
+  情况 c_O: 情况 c_calljv:
+    如果 (addr_mode) sz+=4;
+    否则 sz+=2;
+    *aCode=tb1; 返回 sz;
+  情况 c_EG: 情况 c_EGlv: 情况 c_EGlb: 情况 c_g4: 情况 c_EGg3v: 情况 c_EGg3b:
+    p = (无符号 字符 *) 映射虚拟地址 (pc + sz);
     sz++;
-    if (!p) { *aCode=c_ill; return 0; }
+    如果 (!p) { *aCode=c_ill; 返回 0; }
     b = p[0];
 #if ENABLE_DEBUG == 1
-    enter_save_insn(lw,b);
+    进入保存指令(lw,b);
 #endif
-    if (addr_mode) {
-      if((b&0xc0)!=0xc0 && (b&0x7)==4)
+    如果 (addr_mode) {
+      如果((b&0xc0)!=0xc0 && (b&0x7)==4)
         {
-          p = (unsigned char *) map_va (pc + sz);
-          if (!p) { *aCode=c_ill; return 0; }
+          p = (无符号 字符 *) 映射虚拟地址 (pc + sz);
+          如果 (!p) { *aCode=c_ill; 返回 0; }
 #if ENABLE_DEBUG == 1
-	  enter_save_insn(lw,p[0]);
+	  进入保存指令(lw,p[0]);
 #endif
           b&=~0x7; b|=(p[0]&7);
 	  sz+=1;
 	}
-      if((b&0xc0)==0 && (b&7)==5)
+      如果((b&0xc0)==0 && (b&7)==5)
         {
 	  /* Here we check if for jmp instruction it points to an IAT entry.  */
-	  if(tb1==c_g4 && ((b&0x38)==0x20 || (b&0x38)==0x28))
+	  如果(tb1==c_g4 && ((b&0x38)==0x20 || (b&0x38)==0x28))
 	    {
 	      uint32_t vaddr;
 	      sImportname *inss;
-	      vaddr = *((uint32_t *) map_va (pc + sz));
-	      inss = imp32_findbyaddress (vaddr);
-	      if (inss)
+	      vaddr = *((uint32_t *) 映射虚拟地址 (pc + sz));
+	      inss = 导入32按地址查找 (vaddr);
+	      如果 (inss)
 		*ppimpname = inss;
 	    }
 	  sz+=4;
         }
-      else if((b&0xc0)==0x40)
+      否则 如果((b&0xc0)==0x40)
 	sz+=1;
-      else if((b&0xc0)==0x80)
+      否则 如果((b&0xc0)==0x80)
 	sz+=4;
-    } else {
-      if((b&0xc0)==0) {
-	if((b&0x07)==6) sz+=2;
-      } else if((b&0xc0)==0x40)
+    } 否则 {
+      如果((b&0xc0)==0) {
+	如果((b&0x07)==6) sz+=2;
+      } 否则 如果((b&0xc0)==0x40)
 	sz+=1;
-      else if((b&0xc0)==0x80)
+      否则 如果((b&0xc0)==0x80)
 	sz+=2;
     }
-    if (tb1==c_EGlv) sz+=(oper_mode ? 4 : 2);
-    else if(tb1==c_EGlb) sz++;
-    else if(tb1==c_g4) {
-      if ((b&0x38)==0x20 || (b&0x38)==0x28)
+    如果 (tb1==c_EGlv) sz+=(oper_mode ? 4 : 2);
+    否则 如果(tb1==c_EGlb) sz++;
+    否则 如果(tb1==c_g4) {
+      如果 ((b&0x38)==0x20 || (b&0x38)==0x28)
 	tb1=c_int3;
-      else if((b&0x38)==0x38)
+      否则 如果((b&0x38)==0x38)
         tb1=c_ill;
-    } else if (tb1==c_EGg3v || tb1==c_EGg3b) {
-      switch (((b&0x38)>>3)) {
-      case 1:
-      case 0: sz+= (tb1==c_EGg3v ? (oper_mode ? 4 : 2) : 1); break;
-      default: break;
+    } 否则 如果 (tb1==c_EGg3v || tb1==c_EGg3b) {
+      开关 (((b&0x38)>>3)) {
+      情况 1:
+      情况 0: sz+= (tb1==c_EGg3v ? (oper_mode ? 4 : 2) : 1); 中断;
+      默认: 中断;
       }
     }
-    *aCode=tb1; return sz;
-  case c_jxx: case c_jmpnjb:
-    p = (unsigned char *) map_va (pc + sz);
-    if (!p) { *aCode=c_ill; return 0; }
+    *aCode=tb1; 返回 sz;
+  情况 c_jxx: 情况 c_jmpnjb:
+    p = (无符号 字符 *) 映射虚拟地址 (pc + sz);
+    如果 (!p) { *aCode=c_ill; 返回 0; }
     b = p[0];
     sz++;
     jmp_pc[0]=(uint32_t) pc + (uint32_t) sz;
-    if ((b&0x80)!=0)
+    如果 ((b&0x80)!=0)
       jmp_pc[0] = jmp_pc[0] + (((uint32_t) b) | 0xffffff00);
-    else
+    否则
       jmp_pc[0] = jmp_pc[0] + (uint32_t) b;
-    *aCode=tb1; return sz;
-  case c_jmpnjv:
-  case c_jxxv: 
-    p = (unsigned char *) map_va (pc + sz);
-    if (!p) { *aCode=c_ill; return 0; }
-    if (oper_mode) { jmp_pc[0]=*((uint32_t *)p); sz+=4; }
-    else {
+    *aCode=tb1; 返回 sz;
+  情况 c_jmpnjv:
+  情况 c_jxxv: 
+    p = (无符号 字符 *) 映射虚拟地址 (pc + sz);
+    如果 (!p) { *aCode=c_ill; 返回 0; }
+    如果 (oper_mode) { jmp_pc[0]=*((uint32_t *)p); sz+=4; }
+    否则 {
       jmp_pc[0]=(uint32_t) *((uint16_t *)p);
-      if ((jmp_pc[0]&0x8000)!=0) jmp_pc[0]|=0xffff0000;
+      如果 ((jmp_pc[0]&0x8000)!=0) jmp_pc[0]|=0xffff0000;
       sz+=2;
     }
     jmp_pc[0]+=(uint32_t) pc+(uint32_t) sz;
 #if ENABLE_DEBUG == 1
-    if ((jmp_pc[0]&0xff000000)!=0) {
-      print_save_insn (name, lw);
-      PRDEBUG(" 0x%x illegal ", (unsigned int) b);
+    如果 ((jmp_pc[0]&0xff000000)!=0) {
+      打印保存指令 (name, lw);
+      PRDEBUG(" 0x%x illegal ", (无符号 整数) b);
       PRDEBUG("jmp(cond) 0x%x (sz=%x,pc=%x,off=%x) ",
-	      jmp_pc[0], (unsigned int) sz,(unsigned int) pc,
-              (unsigned int) (jmp_pc[0]-(sz+pc)));
+	      jmp_pc[0], (无符号 整数) sz,(无符号 整数) pc,
+              (无符号 整数) (jmp_pc[0]-(sz+pc)));
     }
 #endif
     *aCode=(tb1==c_jxxv ? c_jxx : tb1);
-    return sz;
-  case c_0f:
-    p = (unsigned char *) map_va (pc + sz);
-    if (!p) { *aCode=c_ill; return 0; }
+    返回 sz;
+  情况 c_0f:
+    p = (无符号 字符 *) 映射虚拟地址 (pc + sz);
+    如果 (!p) { *aCode=c_ill; 返回 0; }
     b = p[0];
     sz++;
     tb1=opMap2[b];
-    goto redo_switch;
-  case c_jmpfap:
-    sz+=4; if(oper_mode) sz+=2;
-    *aCode=tb1; return sz;
-  case c_callfar:
-    sz+=4; if(oper_mode) sz+=2;
-    *aCode=tb1; return sz;
-  case c_retflw: case c_retnlw:
-    p = (unsigned char *) map_va (pc + sz);
-    if (!p) { *aCode=c_ill; return 0; }
+    跳转 redo_switch;
+  情况 c_jmpfap:
+    sz+=4; 如果(oper_mode) sz+=2;
+    *aCode=tb1; 返回 sz;
+  情况 c_callfar:
+    sz+=4; 如果(oper_mode) sz+=2;
+    *aCode=tb1; 返回 sz;
+  情况 c_retflw: 情况 c_retnlw:
+    p = (无符号 字符 *) 映射虚拟地址 (pc + sz);
+    如果 (!p) { *aCode=c_ill; 返回 0; }
     jmp_pc[0]=*((uint16_t*) p);
     sz+=2;
     *aCode=tb1;
 #if ENABLE_DEBUG == 1
-    if (jmp_pc[0]>0x100 || jmp_pc[0]&3) {
-      print_save_insn (name, lw);
-      PRDEBUG(" 0x%x illegal ", (unsigned int) b);
-      PRDEBUG("ret dw 0x%x (sz=%x) ", (unsigned int) jmp_pc[0], (unsigned int) sz);
+    如果 (jmp_pc[0]>0x100 || jmp_pc[0]&3) {
+      打印保存指令 (name, lw);
+      PRDEBUG(" 0x%x illegal ", (无符号 整数) b);
+      PRDEBUG("ret dw 0x%x (sz=%x) ", (无符号 整数) jmp_pc[0], (无符号 整数) sz);
     }
 #endif
-    return sz;
-  default:
-    PRDEBUG(" * opcode 0x%x (tbl=%d) unknown\n", (unsigned int) b, tb1);
-    sz=0; *aCode=c_ill; break;
+    返回 sz;
+  默认:
+    PRDEBUG(" * opcode 0x%x (tbl=%d) unknown\n", (无符号 整数) b, tb1);
+    sz=0; *aCode=c_ill; 中断;
   }
-  return sz;
+  返回 sz;
 }
 
-static void
-decode_mangle (FILE *fp, const char *n)
+静态 空
+解码修饰 (FILE *fp, 常量 字符 *n)
 {
 #ifdef HAVE_LIBMANGLE
   libmangle_gc_context_t *gc = libmangle_generate_gc ();
   libmangle_tokens_t ptok;
 #endif
-  if (!fp || !n || *n == 0)
-    return;
+  如果 (!fp || !n || *n == 0)
+    返回;
 #ifdef HAVE_LIBMANGLE
   ptok = libmangle_decode_ms_name (gc, n);
-  if (ptok)
+  如果 (ptok)
     {
-      char *h = libmangle_sprint_decl (ptok);
-      if (h)
+      字符 *h = libmangle_sprint_decl (ptok);
+      如果 (h)
 	{
 	  fprintf (fp, "; %s\n", h);
 	  free (h);
@@ -1333,3 +1333,6 @@ decode_mangle (FILE *fp, const char *n)
   libmangle_release_gc (gc);
 #endif
 }
+
+// 入口符号 main 保留为中文函数 主函数 的链接别名。
+整数 main(整数 argc, 字符 **argv) __attribute__((alias("主函数")));
