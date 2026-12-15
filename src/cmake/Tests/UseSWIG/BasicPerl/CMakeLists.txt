@@ -11,6 +11,6 @@ endif()
 include (../BasicConfiguration.配置脚本)
 
 add_test (NAME BasicPerl
-  COMMAND "${PERL_EXECUTABLE}" "-I${CMAKE_CURRENT_BINARY_DIR}"
+  COMMAND "${Perl解释器}" "-I${CMAKE_CURRENT_BINARY_DIR}"
                                "-I$<TARGET_FILE_DIR:example>"
   "${CMAKE_CURRENT_SOURCE_DIR}/../runme.pl")

@@ -8,7 +8,7 @@ file(MAKE_DIRECTORY ${srcRepo})
 function(execGitCommand)
   execute_process(
     WORKING_DIRECTORY ${srcRepo}
-    COMMAND ${GIT_EXECUTABLE} ${ARGN}
+    COMMAND ${版本库工具} ${ARGN}
     OUTPUT_QUIET
     COMMAND_ERROR_IS_FATAL ANY
   )
@@ -20,7 +20,7 @@ function(commitFile name out_var)
   execGitCommand(commit -m "Add ${name}")
   execute_process(
     WORKING_DIRECTORY ${srcRepo}
-    COMMAND ${GIT_EXECUTABLE} rev-parse HEAD
+    COMMAND ${版本库工具} rev-parse HEAD
     OUTPUT_VARIABLE commit_hash
     OUTPUT_STRIP_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY
@@ -40,7 +40,7 @@ function(populateAt commit)
   )
   execute_process(
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/pinned-src
-    COMMAND ${GIT_EXECUTABLE} rev-parse HEAD
+    COMMAND ${版本库工具} rev-parse HEAD
     OUTPUT_VARIABLE head
     OUTPUT_STRIP_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY

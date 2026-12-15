@@ -1,14 +1,22 @@
 cmake_policy(VERSION 4.1)
 
+# 兼容：允许调用方继续用英文名 GIT_EXECUTABLE 指定 git。
+if(NOT 版本库工具 AND GIT_EXECUTABLE)
+  set(版本库工具 "${GIT_EXECUTABLE}")
+endif()
+
 # Determine the remote URL of the project containing the working_directory.
 # This will leave output_variable unset if the URL can't be determined.
 function(_ep_get_git_remote_url output_variable working_directory)
   set("${output_variable}" "" PARENT_SCOPE)
 
   find_package(Git QUIET REQUIRED)
+  if(NOT 版本库工具 AND GIT_EXECUTABLE)
+    set(版本库工具 "${GIT_EXECUTABLE}")
+  endif()
 
   execute_process(
-    COMMAND ${GIT_EXECUTABLE} symbolic-ref --short HEAD
+    COMMAND "${版本库工具}" symbolic-ref --short HEAD
     WORKING_DIRECTORY "${working_directory}"
     OUTPUT_VARIABLE git_symbolic_ref
     OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -20,7 +28,7 @@ function(_ep_get_git_remote_url output_variable working_directory)
     # We are potentially on a branch. See if that branch is associated with
     # an upstream remote (might be just a local one or not a branch at all).
     execute_process(
-      COMMAND ${GIT_EXECUTABLE} config branch.${git_symbolic_ref}.remote
+      COMMAND "${版本库工具}" config branch.${git_symbolic_ref}.remote
       WORKING_DIRECTORY "${working_directory}"
       OUTPUT_VARIABLE git_remote_name
       OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -33,7 +41,7 @@ function(_ep_get_git_remote_url output_variable working_directory)
     # Can't select a remote based on a branch. If there's only one remote,
     # or we have multiple remotes but one is called "origin", choose that.
     execute_process(
-      COMMAND ${GIT_EXECUTABLE} remote
+      COMMAND "${版本库工具}" remote
       WORKING_DIRECTORY "${working_directory}"
       OUTPUT_VARIABLE git_remote_list
       OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -67,7 +75,7 @@ function(_ep_get_git_remote_url output_variable working_directory)
   endif()
 
   execute_process(
-    COMMAND ${GIT_EXECUTABLE} ${_git_remote_url_cmd_args}
+    COMMAND "${版本库工具}" ${_git_remote_url_cmd_args}
     WORKING_DIRECTORY "${working_directory}"
     OUTPUT_VARIABLE git_remote_url
     OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -933,11 +941,14 @@ function(_ep_add_download_command name)
   elseif(git_repository)
     set(method git)
     # FetchContent gives us these directly, so don't try to recompute them
-    if(NOT GIT_EXECUTABLE OR NOT Git_VERSION)
+    if(NOT 版本库工具 OR NOT Git_VERSION)
       unset(CMAKE_MODULE_PATH) # Use CMake builtin find module
       find_package(Git QUIET)
       if(NOT GIT_EXECUTABLE)
         message(FATAL_ERROR "error: could not find git for clone of ${name}")
+      endif()
+      if(NOT 版本库工具)
+        set(版本库工具 "${GIT_EXECUTABLE}")
       endif()
     endif()
 
@@ -1009,7 +1020,7 @@ CMP0097=${_EP_CMP0097}
     _ep_write_gitclone_script(
       ${clone_script}
       ${source_dir}
-      ${GIT_EXECUTABLE}
+      ${版本库工具}
       ${git_repository}
       ${git_tag}
       ${git_remote_name}
@@ -1520,11 +1531,14 @@ function(_ep_add_update_command name)
 
   elseif(git_repository)
     # FetchContent gives us these directly, so don't try to recompute them
-    if(NOT GIT_EXECUTABLE OR NOT Git_VERSION)
+    if(NOT 版本库工具 OR NOT Git_VERSION)
       unset(CMAKE_MODULE_PATH) # Use CMake builtin find module
       find_package(Git QUIET)
       if(NOT GIT_EXECUTABLE)
         message(FATAL_ERROR "error: could not find git for fetch of ${name}")
+      endif()
+      if(NOT 版本库工具)
+        set(版本库工具 "${GIT_EXECUTABLE}")
       endif()
     endif()
     set(work_dir ${source_dir})
@@ -1579,7 +1593,7 @@ function(_ep_add_update_command name)
     list(APPEND file_deps ${update_script})
     _ep_write_gitupdate_script(
       "${update_script}"
-      "${GIT_EXECUTABLE}"
+      "${版本库工具}"
       "${git_tag}"
       "${git_remote_name}"
       "${git_init_submodules}"

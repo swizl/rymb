@@ -6,7 +6,7 @@ find_package(Git REQUIRED)
 function(execGitCommand workDir)
   execute_process(
     WORKING_DIRECTORY "${workDir}"
-    COMMAND "${GIT_EXECUTABLE}" ${ARGN}
+    COMMAND "${版本库工具}" ${ARGN}
     COMMAND_ECHO STDOUT
     COMMAND_ERROR_IS_FATAL ANY
   )

@@ -5,6 +5,7 @@
 #include "cmMakefile.h"
 
 #include "cmModulesCN.h"
+#include "cmLocalize.h"
 
 #include <algorithm>
 #include <array>
@@ -620,9 +621,10 @@ bool cmMakefile::ExecuteCommand(cmListFileFunction const& lff,
     return false;
   }
 
-  // Lookup the command prototype.
+  // 中文方言：命令名与参数关键字先映射为英文，再按原有流程执行。
+  std::string const 英文命令名 = cmLocalize::命令名(lff.LowerCaseName());
   if (cmState::Command command =
-        this->GetState()->GetCommandByExactName(lff.LowerCaseName())) {
+        this->GetState()->GetCommandByExactName(英文命令名)) {
     // Decide whether to invoke the command.
     if (!cmSystemTools::GetFatalErrorOccurred()) {
       // if trace is enabled, print out invoke information
@@ -635,7 +637,9 @@ bool cmMakefile::ExecuteCommand(cmListFileFunction const& lff,
       }
 #endif
       // Try invoking the command.
-      bool invokeSucceeded = command(lff.Arguments(), status);
+      std::vector<cmListFileArgument> 参数 = lff.Arguments();
+      cmLocalize::翻译参数(英文命令名, 参数);
+      bool invokeSucceeded = command(参数, status);
       bool hadNestedError = status.GetNestedError();
       if (!invokeSucceeded || hadNestedError) {
         if (!hadNestedError) {
@@ -1974,8 +1978,9 @@ void cmMakefile::AddSystemIncludeDirectories(std::set<std::string> const& incs)
   }
 }
 
-void cmMakefile::AddDefinition(std::string const& name, cm::string_view value)
+void cmMakefile::AddDefinition(std::string const& name_, cm::string_view value)
 {
+  std::string const name = cmLocalize::变量名(name_);
   this->StateSnapshot.SetDefinition(name, value);
 
 #ifndef CMAKE_BOOTSTRAP
@@ -1992,11 +1997,12 @@ void cmMakefile::AddDefinitionBool(std::string const& name, bool value)
   this->AddDefinition(name, value ? "ON" : "OFF");
 }
 
-void cmMakefile::AddCacheDefinition(std::string const& name, cmValue value,
+void cmMakefile::AddCacheDefinition(std::string const& name_, cmValue value,
                                     cmValue doc,
                                     cmStateEnums::CacheEntryType type,
                                     bool force)
 {
+  std::string const name = cmLocalize::变量名(name_);
   cmValue existingValue = this->GetState()->GetInitializedCacheValue(name);
   // must be outside the following if() to keep it alive long enough
   std::string nvalue;
@@ -2073,8 +2079,9 @@ void cmMakefile::MaybeWarnUninitialized(std::string const& variable,
   }
 }
 
-void cmMakefile::RemoveDefinition(std::string const& name)
+void cmMakefile::RemoveDefinition(std::string const& name_)
 {
+  std::string const name = cmLocalize::变量名(name_);
   this->StateSnapshot.RemoveDefinition(name);
 #ifndef CMAKE_BOOTSTRAP
   cmVariableWatch* vv = this->GetVariableWatch();
@@ -2486,6 +2493,15 @@ bool cmMakefile::IsDefinitionSet(std::string const& name) const
   if (!def) {
     def = this->GetState()->GetInitializedCacheValue(name);
   }
+  if (!def) {
+    std::string const 英文 = cmLocalize::变量名(name);
+    if (英文 != name) {
+      def = this->StateSnapshot.GetDefinition(英文);
+      if (!def) {
+        def = this->GetState()->GetInitializedCacheValue(英文);
+      }
+    }
+  }
 #ifndef CMAKE_BOOTSTRAP
   if (cmVariableWatch* vv = this->GetVariableWatch()) {
     if (!def) {
@@ -2500,6 +2516,12 @@ bool cmMakefile::IsDefinitionSet(std::string const& name) const
 bool cmMakefile::IsNormalDefinitionSet(std::string const& name) const
 {
   cmValue def = this->StateSnapshot.GetDefinition(name);
+  if (!def) {
+    std::string const 英文 = cmLocalize::变量名(name);
+    if (英文 != name) {
+      def = this->StateSnapshot.GetDefinition(英文);
+    }
+  }
 #ifndef CMAKE_BOOTSTRAP
   if (cmVariableWatch* vv = this->GetVariableWatch()) {
     if (!def) {
@@ -2516,6 +2538,15 @@ cmValue cmMakefile::GetDefinition(std::string const& name) const
   cmValue def = this->StateSnapshot.GetDefinition(name);
   if (!def) {
     def = this->GetState()->GetInitializedCacheValue(name);
+  }
+  if (!def) {
+    std::string const 英文 = cmLocalize::变量名(name);
+    if (英文 != name) {
+      def = this->StateSnapshot.GetDefinition(英文);
+      if (!def) {
+        def = this->GetState()->GetInitializedCacheValue(英文);
+      }
+    }
   }
 #ifndef CMAKE_BOOTSTRAP
   cmVariableWatch* vv = this->GetVariableWatch();
@@ -2996,7 +3027,8 @@ MessageType cmMakefile::ExpandVariablesInStringImpl(
       default: {
         if (!openstack.empty() &&
             !(cmsysString_isalnum(inc) || inc == '_' || inc == '/' ||
-              inc == '.' || inc == '+' || inc == '-')) {
+              inc == '.' || inc == '+' || inc == '-' ||
+              static_cast<unsigned char>(inc) >= 0x80)) {
           errorstr =
             cmStrCat(std::move(errorstr), "Invalid character ('"_s, inc);
           result.append(last, in - last);

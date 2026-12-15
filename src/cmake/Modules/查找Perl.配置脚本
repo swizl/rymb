@@ -34,8 +34,11 @@ Cache Variables
 
 The following cache variables may also be set:
 
-``PERL_EXECUTABLE``
+``Perl解释器``
   Full path to the ``perl`` executable.
+
+``PERL_EXECUTABLE``
+  Compatibility alias for ``Perl解释器`` (same value).
 
 Deprecated Variables
 ^^^^^^^^^^^^^^^^^^^^
@@ -65,7 +68,7 @@ Finding the Perl interpreter and executing it in a process:
   find_package(Perl)
 
   if(Perl_FOUND)
-    execute_process(COMMAND ${PERL_EXECUTABLE} --help)
+    execute_process(COMMAND ${Perl解释器} --help)
   endif()
 
 See Also
@@ -94,15 +97,23 @@ if(WIN32)
     )
 endif()
 
-find_program(PERL_EXECUTABLE
+find_program(Perl解释器
   NAMES perl
   PATHS ${PERL_POSSIBLE_BIN_PATHS}
   )
 
+# 兼容：调用方仍可用旧英文名 -DPERL_EXECUTABLE=… 指定 perl（优先于自动查找）。
 if(PERL_EXECUTABLE)
+  set(Perl解释器 "${PERL_EXECUTABLE}")
+endif()
+
+# 保持官方英文名可用（部分模块与外部工程读取 PERL_EXECUTABLE）。
+set(PERL_EXECUTABLE "${Perl解释器}" CACHE FILEPATH "Perl 解释器" FORCE)
+
+if(Perl解释器)
   execute_process(
     COMMAND
-      ${PERL_EXECUTABLE} -V:version
+      "${Perl解释器}" -V:version
       OUTPUT_VARIABLE
         PERL_VERSION_OUTPUT_VARIABLE
       RESULT_VARIABLE
@@ -115,7 +126,7 @@ if(PERL_EXECUTABLE)
     set(PERL_VERSION_STRING "${Perl_VERSION}")
   else()
     execute_process(
-      COMMAND ${PERL_EXECUTABLE} -v
+      COMMAND "${Perl解释器}" -v
       OUTPUT_VARIABLE PERL_VERSION_OUTPUT_VARIABLE
       RESULT_VARIABLE PERL_VERSION_RESULT_VARIABLE
       ERROR_QUIET
@@ -132,7 +143,7 @@ if(PERL_EXECUTABLE)
 endif()
 
 # Deprecated settings for compatibility with CMake1.4
-set(PERL ${PERL_EXECUTABLE})
+set(PERL "${Perl解释器}")
 
 include(FindPackageHandleStandardArgs)
 if (CMAKE_FIND_PACKAGE_NAME STREQUAL "PerlLibs")
@@ -142,8 +153,8 @@ if (CMAKE_FIND_PACKAGE_NAME STREQUAL "PerlLibs")
   set(FPHSA_NAME_MISMATCHED 1)
 endif ()
 find_package_handle_standard_args(Perl
-                                  REQUIRED_VARS PERL_EXECUTABLE
+                                  REQUIRED_VARS Perl解释器
                                   VERSION_VAR Perl_VERSION)
 unset(FPHSA_NAME_MISMATCHED)
 
-mark_as_advanced(PERL_EXECUTABLE)
+mark_as_advanced(Perl解释器 PERL_EXECUTABLE)

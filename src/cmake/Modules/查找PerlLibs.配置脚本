@@ -63,8 +63,8 @@ The following cache variables may also be set:
   Directory containing ``perl.h`` and other Perl header files.
 ``PERL_LIBRARY``
   Path to the ``libperl``.
-``PERL_EXECUTABLE``
-  Full path to the ``perl`` executable.
+``Perl解释器``
+  Full path to the ``perl`` executable (``PERL_EXECUTABLE`` is kept as an alias).
 
 Deprecated Variables
 ^^^^^^^^^^^^^^^^^^^^
@@ -98,14 +98,14 @@ include(${CMAKE_CURRENT_LIST_DIR}/查找Perl.配置脚本)
 
 set(PerlLibs_VERSION "${Perl_VERSION}")
 
-if (PERL_EXECUTABLE)
+if (Perl解释器)
 
   function (perl_get_info _pgi_info tag)
     cmake_parse_arguments(_PGI "IS_PATH" "" "" ${ARGN})
 
     set (${_pgi_info} NOTFOUND PARENT_SCOPE)
 
-    execute_process(COMMAND "${PERL_EXECUTABLE}" -V:${tag}
+    execute_process(COMMAND "${Perl解释器}" -V:${tag}
       OUTPUT_VARIABLE result
       RESULT_VARIABLE status)
 

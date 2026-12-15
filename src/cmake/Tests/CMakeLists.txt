@@ -156,7 +156,7 @@ if(BUILD_TESTING)
   endif()
 
   # Look for git to use for tests.
-  find_program(GIT_EXECUTABLE NAMES git)
+  find_program(版本库工具 NAMES git)
 
   if(NOT DEFINED CMake_TEST_CPACK_RPM)
     # Look for rpmbuild to use for tests.
@@ -2635,13 +2635,13 @@ if(BUILD_TESTING)
   endif()
 
   # Test CTest Update with GIT
-  if(NOT DEFINED CMake_TEST_CTestUpdate_GIT AND GIT_EXECUTABLE
-      AND (UNIX OR NOT "${GIT_EXECUTABLE}" MATCHES "cygwin"))
+  if(NOT DEFINED CMake_TEST_CTestUpdate_GIT AND 版本库工具
+      AND (UNIX OR NOT "${版本库工具}" MATCHES "cygwin"))
     set(CMake_TEST_CTestUpdate_GIT 1)
   endif()
   if(CMake_TEST_CTestUpdate_GIT)
-    if(NOT GIT_EXECUTABLE)
-      message(FATAL_ERROR "CMake_TEST_CTestUpdate_GIT enabled but GIT_EXECUTABLE is not found.")
+    if(NOT 版本库工具)
+      message(FATAL_ERROR "CMake_TEST_CTestUpdate_GIT enabled but 版本库工具 is not found.")
     endif()
     set(CTestUpdateGIT_DIR "CTest UpdateGIT")
     configure_file("${CMake_SOURCE_DIR}/Tests/CTestUpdateGIT.配置脚本.in"
@@ -3448,7 +3448,7 @@ if(BUILD_TESTING)
   # Run CheckSourceTree as the very last test in the CMake/CTest/CPack test
   # suite. It detects if any changes have been made to the CMake source tree
   # by any previous configure, build or test steps.
-  if(GIT_EXECUTABLE AND EXISTS "${CMake_SOURCE_DIR}/.git"
+  if(版本库工具 AND EXISTS "${CMake_SOURCE_DIR}/.git"
       AND NOT "${CMake_SOURCE_DIR}" STREQUAL "${CMake_BINARY_DIR}")
     add_subdirectory(CheckSourceTree)
   endif()

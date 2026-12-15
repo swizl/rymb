@@ -53,7 +53,7 @@ add_dependencies(TestUpdateCommandDriver TestUpdateCommand-update)
 
 set(do_git_tests 0)
 
-if(GIT_EXECUTABLE)
+if(版本库工具)
   set(do_git_tests 1)
 
   message(STATUS "Git_VERSION='${Git_VERSION}'")
@@ -83,7 +83,7 @@ if(do_git_tests)
     URL ${CMAKE_CURRENT_SOURCE_DIR}/gitrepo.tgz
     DOWNLOAD_EXTRACT_TIMESTAMP NO
     BUILD_COMMAND ""
-    CONFIGURE_COMMAND "${GIT_EXECUTABLE}" --version
+    CONFIGURE_COMMAND "${版本库工具}" --version
     INSTALL_COMMAND ""
   )
   set_property(TARGET ${proj}
@@ -134,4 +134,4 @@ if(do_git_tests)
 endif()
 
 message(STATUS "do_git_tests='${do_git_tests}'")
-message(STATUS "GIT_EXECUTABLE='${GIT_EXECUTABLE}'")
+message(STATUS "版本库工具='${版本库工具}'")

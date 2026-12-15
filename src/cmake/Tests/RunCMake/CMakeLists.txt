@@ -162,7 +162,7 @@ add_RunCMake_test(CMP0132)
 add_RunCMake_test(CMP0135)
 add_RunCMake_test(CMP0139)
 
-if(GIT_EXECUTABLE)
+if(版本库工具)
   add_RunCMake_test(CMP0150)
 endif()
 

@@ -174,7 +174,10 @@ bool cmListFileParser::Parse()
       haveNewline = true;
     } else if (token->type == cmListFileLexer_Token_CommentBracket) {
       haveNewline = false;
-    } else if (token->type == cmListFileLexer_Token_Identifier) {
+    } else if (token->type == cmListFileLexer_Token_Identifier ||
+               (token->type == cmListFileLexer_Token_ArgumentUnquoted &&
+                haveNewline)) {
+      // 中文命令名在词法层是「未加引号参数」，这里同样按命令名处理。
       if (haveNewline) {
         haveNewline = false;
         if (this->ParseFunction(cm::string_view(token->text, token->length),

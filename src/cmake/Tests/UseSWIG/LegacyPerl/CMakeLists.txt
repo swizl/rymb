@@ -11,6 +11,6 @@ endif()
 include (../LegacyConfiguration.配置脚本)
 
 add_test (NAME LegacyPerl
-  COMMAND "${PERL_EXECUTABLE}" "-I${CMAKE_CURRENT_BINARY_DIR}"
+  COMMAND "${Perl解释器}" "-I${CMAKE_CURRENT_BINARY_DIR}"
                                "-I$<TARGET_FILE_DIR:${SWIG_MODULE_example_REAL_NAME}>"
   "${CMAKE_CURRENT_SOURCE_DIR}/../runme.pl")

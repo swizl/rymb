@@ -54,7 +54,7 @@ endif()
 
 message(STATUS "EP_TEST_CVS='${EP_TEST_CVS}' CVS_EXECUTABLE='${CVS_EXECUTABLE}'")
 message(STATUS "EP_TEST_SVN='${EP_TEST_SVN}' Subversion_SVN_EXECUTABLE='${Subversion_SVN_EXECUTABLE}'")
-message(STATUS "EP_TEST_GIT='${EP_TEST_GIT}' GIT_EXECUTABLE='${GIT_EXECUTABLE}'")
+message(STATUS "EP_TEST_GIT='${EP_TEST_GIT}' 版本库工具='${版本库工具}'")
 message(STATUS "EP_TEST_HG='${EP_TEST_HG}'   HG_EXECUTABLE='${HG_EXECUTABLE}'")
 
 option(ExternalProjectTest_USE_FOLDERS "Enable folder grouping in IDEs." ON)
@@ -309,7 +309,7 @@ if(EP_TEST_GIT)
     SOURCE_DIR ${CMAKE_CURRENT_BINARY_DIR}/LocalRepositories/GIT
     URL ${CMAKE_CURRENT_SOURCE_DIR}/gitrepo.tgz
     BUILD_COMMAND ""
-    CONFIGURE_COMMAND "${GIT_EXECUTABLE}" --version
+    CONFIGURE_COMMAND "${版本库工具}" --version
     INSTALL_COMMAND ""
   )
   set_property(TARGET ${proj}
@@ -412,7 +412,7 @@ if(EP_TEST_GIT)
     SOURCE_DIR ${CMAKE_CURRENT_BINARY_DIR}/LocalRepositories/GIT-with-submodules
     URL ${CMAKE_CURRENT_SOURCE_DIR}/gitrepo-sub.tgz
     BUILD_COMMAND ""
-    CONFIGURE_COMMAND "${GIT_EXECUTABLE}" --version
+    CONFIGURE_COMMAND "${版本库工具}" --version
     INSTALL_COMMAND ""
   )
   set_property(TARGET ${proj}
@@ -492,7 +492,7 @@ if(EP_TEST_GIT)
           SOURCE_DIR ${CMAKE_CURRENT_BINARY_DIR}/LocalRepositories/GIT-with-recursive-submodules
           URL ${CMAKE_CURRENT_SOURCE_DIR}/gitrepo-sub-rec.tgz
           BUILD_COMMAND ""
-          CONFIGURE_COMMAND "${GIT_EXECUTABLE}" --version
+          CONFIGURE_COMMAND "${版本库工具}" --version
           INSTALL_COMMAND ""
           )
   set_property(TARGET ${proj}

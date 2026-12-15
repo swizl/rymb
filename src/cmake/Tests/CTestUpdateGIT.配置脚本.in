@@ -13,7 +13,7 @@ include("@CMAKE_CURRENT_SOURCE_DIR@/CTestUpdateCommon.配置脚本")
 #-----------------------------------------------------------------------------
 # Report git tools in use.
 message("Using GIT tools:")
-set(GIT "@GIT_EXECUTABLE@")
+set(GIT "@版本库工具@")
 message(" git = ${GIT}")
 
 set(AUTHOR_CONFIG "[user]

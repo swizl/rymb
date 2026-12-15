@@ -63,6 +63,6 @@ add_test (NAME MultipleModules.Python
 
 
 add_test (NAME MultipleModules.Perl
-  COMMAND "${PERL_EXECUTABLE}" "-I${CMAKE_CURRENT_BINARY_DIR}/Perl"
+  COMMAND "${Perl解释器}" "-I${CMAKE_CURRENT_BINARY_DIR}/Perl"
                                "-I$<TARGET_FILE_DIR:example2>"
   "${CMAKE_CURRENT_SOURCE_DIR}/../runme.pl")

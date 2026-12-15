@@ -13,7 +13,7 @@ if(known_files)
 endif()
 
 execute_process(
-  COMMAND "${GIT_EXECUTABLE}" status
+  COMMAND "${版本库工具}" status
   WORKING_DIRECTORY "${CMake_SOURCE_DIR}"
   OUTPUT_VARIABLE output
   ERROR_VARIABLE output

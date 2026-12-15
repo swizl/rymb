@@ -1231,13 +1231,13 @@ endfunction()
 run_cmake_depends()
 
 function(accept_fifo)
-  find_program(BASH_EXECUTABLE bash)
-  if(BASH_EXECUTABLE)
+  find_program(壳程序 bash)
+  if(壳程序)
     set(BASH_COMMAND_ARGUMENT "'${CMAKE_COMMAND}' -P <(echo 'return()')")
-    run_cmake_command(accept_fifo ${BASH_EXECUTABLE} -c ${BASH_COMMAND_ARGUMENT})
+    run_cmake_command(accept_fifo ${壳程序} -c ${BASH_COMMAND_ARGUMENT})
 
     set(source_dir ${RunCMake_SOURCE_DIR}/Toolchain)
-    run_cmake_command(fifo_empty_initial_cache_process_substitution ${BASH_EXECUTABLE}
+    run_cmake_command(fifo_empty_initial_cache_process_substitution ${壳程序}
       -c "\"${CMAKE_COMMAND}\" -C <(echo) -S \"${source_dir}\" -B \"${RunCMake_BINARY_DIR}/fifo-empty-initial-cache\"")
   endif()
 endfunction()

@@ -48,7 +48,7 @@ macro(check_a_tag
   endif()
 
   # Check the resulting SHA
-  execute_process(COMMAND ${GIT_EXECUTABLE}
+  execute_process(COMMAND ${版本库工具}
     rev-list --max-count=1 HEAD
     WORKING_DIRECTORY ${ExternalProjectUpdate_BINARY_DIR}/CMakeExternals/Source/TutorialStep1-GIT
     RESULT_VARIABLE error_code
@@ -83,7 +83,7 @@ was expected."
   file( REMOVE ${FETCH_HEAD_file} )
 
   # Check initial SHA
-  execute_process(COMMAND ${GIT_EXECUTABLE}
+  execute_process(COMMAND ${版本库工具}
     rev-list --max-count=1 HEAD
     WORKING_DIRECTORY ${ExternalProjectUpdate_BINARY_DIR}/CMakeExternals/Source/TutorialStep2-GIT
     RESULT_VARIABLE error_code
@@ -118,7 +118,7 @@ was expected."
   endif()
 
   # Check the resulting SHA
-  execute_process(COMMAND ${GIT_EXECUTABLE}
+  execute_process(COMMAND ${版本库工具}
     rev-list --max-count=1 HEAD
     WORKING_DIRECTORY ${ExternalProjectUpdate_BINARY_DIR}/CMakeExternals/Source/TutorialStep2-GIT
     RESULT_VARIABLE error_code
@@ -144,7 +144,7 @@ was expected."
   endif()
 
   # Check the resulting SHA
-  execute_process(COMMAND ${GIT_EXECUTABLE}
+  execute_process(COMMAND ${版本库工具}
     rev-list --max-count=1 HEAD
     WORKING_DIRECTORY ${ExternalProjectUpdate_BINARY_DIR}/CMakeExternals/Source/TutorialStep2-GIT
     RESULT_VARIABLE error_code
@@ -174,7 +174,7 @@ endmacro()
 
 find_package(Git)
 set(do_git_tests 0)
-if(GIT_EXECUTABLE)
+if(版本库工具)
   set(do_git_tests 1)
 
   message(STATUS "Git_VERSION='${Git_VERSION}'")
@@ -203,14 +203,14 @@ if(do_git_tests)
   foreach(strategy IN ITEMS CHECKOUT REBASE_CHECKOUT)
     # Move local master back, then apply a change that will cause a conflict
     # during rebase
-    execute_process(COMMAND ${GIT_EXECUTABLE} checkout master
+    execute_process(COMMAND ${版本库工具} checkout master
       WORKING_DIRECTORY ${ExternalProjectUpdate_BINARY_DIR}/CMakeExternals/Source/TutorialStep1-GIT
       RESULT_VARIABLE error_code
       )
     if(error_code)
       message(FATAL_ERROR "Could not reset local master back to tag1.")
     endif()
-    execute_process(COMMAND ${GIT_EXECUTABLE} reset --hard tag1
+    execute_process(COMMAND ${版本库工具} reset --hard tag1
       WORKING_DIRECTORY ${ExternalProjectUpdate_BINARY_DIR}/CMakeExternals/Source/TutorialStep1-GIT
       RESULT_VARIABLE error_code
       )
@@ -224,7 +224,7 @@ if(do_git_tests)
       conflictingContent "${contents}"
       )
     file(WRITE ${cmlFile} "${conflictingContent}")
-    execute_process(COMMAND ${GIT_EXECUTABLE} commit -a -m "This should cause a conflict"
+    execute_process(COMMAND ${版本库工具} commit -a -m "This should cause a conflict"
       WORKING_DIRECTORY ${ExternalProjectUpdate_BINARY_DIR}/CMakeExternals/Source/TutorialStep1-GIT
       RESULT_VARIABLE error_code
       )

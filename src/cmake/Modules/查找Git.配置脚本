@@ -45,8 +45,11 @@ Cache Variables
 
 The following cache variables may also be set:
 
-``GIT_EXECUTABLE``
+``版本库工具``
   Path to the ``git`` command-line client executable.
+
+``GIT_EXECUTABLE``
+  Compatibility alias for ``版本库工具`` (same value).
 
 Deprecated Variables
 ^^^^^^^^^^^^^^^^^^^^
@@ -75,7 +78,7 @@ Finding Git and retrieving the latest commit from the project repository:
   find_package(Git)
   if(Git_FOUND)
     execute_process(
-      COMMAND ${GIT_EXECUTABLE} --no-pager log -n 1 HEAD "--pretty=format:%h %s"
+      COMMAND ${版本库工具} --no-pager log -n 1 HEAD "--pretty=format:%h %s"
       OUTPUT_VARIABLE output
       RESULT_VARIABLE result
       ERROR_QUIET
@@ -108,10 +111,10 @@ if(CMAKE_HOST_WIN32)
 endif()
 
 # First search the PATH and specific locations.
-find_program(GIT_EXECUTABLE
+find_program(版本库工具
   NAMES ${git_names}
   PATHS ${github_path} ${_git_sourcetree_path}
-  DOC "Git command line client"
+  DOC "Git 命令行客户端"
   )
 
 if(CMAKE_HOST_WIN32)
@@ -119,20 +122,28 @@ if(CMAKE_HOST_WIN32)
   # prefixes on Windows.  Exclude PATH from this search because VS 2017's
   # command prompt happens to have a PATH entry with a Git/ subdirectory
   # containing a minimal git not meant for general use.
-  find_program(GIT_EXECUTABLE
+  find_program(版本库工具
     NAMES ${git_names}
     PATH_SUFFIXES Git/cmd Git/bin
     NO_SYSTEM_ENVIRONMENT_PATH
-    DOC "Git command line client"
+    DOC "Git 命令行客户端"
     )
 endif()
 
-mark_as_advanced(GIT_EXECUTABLE)
+# 兼容：调用方仍可用旧英文名 -DGIT_EXECUTABLE=… 指定 git（优先于自动查找）。
+if(GIT_EXECUTABLE)
+  set(版本库工具 "${GIT_EXECUTABLE}")
+endif()
+
+mark_as_advanced(版本库工具)
 
 unset(git_names)
 unset(_git_sourcetree_path)
 
-if(GIT_EXECUTABLE)
+# 保持官方英文名可用（部分模块与外部工程读取 GIT_EXECUTABLE）。
+set(GIT_EXECUTABLE "${版本库工具}" CACHE FILEPATH "Git 命令行客户端" FORCE)
+
+if(版本库工具)
   # Avoid querying the version if we've already done that this run. For
   # projects that use things like ExternalProject or FetchContent heavily,
   # this saving can be measurable on some platforms.
@@ -148,7 +159,7 @@ if(GIT_EXECUTABLE)
   if(__gitVersionProp)
     list(GET __gitVersionProp 0 __gitExe)
     list(GET __gitVersionProp 1 __gitVersion)
-    if(__gitExe STREQUAL GIT_EXECUTABLE AND NOT __gitVersion STREQUAL "")
+    if(__gitExe STREQUAL "${版本库工具}" AND NOT __gitVersion STREQUAL "")
       set(Git_VERSION "${__gitVersion}")
       set(GIT_VERSION_STRING "${Git_VERSION}")
       set(__doGitVersionCheck FALSE)
@@ -159,7 +170,7 @@ if(GIT_EXECUTABLE)
   unset(__gitVersionProp)
 
   if(__doGitVersionCheck)
-    execute_process(COMMAND ${GIT_EXECUTABLE} --version
+    execute_process(COMMAND "${版本库工具}" --version
                     OUTPUT_VARIABLE git_version
                     ERROR_QUIET
                     OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -168,7 +179,7 @@ if(GIT_EXECUTABLE)
       string(REPLACE "git version " "" Git_VERSION "${git_version}")
       set(GIT_VERSION_STRING "${Git_VERSION}")
       set_property(GLOBAL PROPERTY _CMAKE_FindGit_GIT_EXECUTABLE_VERSION
-        "${GIT_EXECUTABLE};${Git_VERSION}"
+        "${版本库工具};${Git_VERSION}"
       )
     endif()
     unset(git_version)
@@ -178,12 +189,12 @@ if(GIT_EXECUTABLE)
   get_property(_findgit_role GLOBAL PROPERTY CMAKE_ROLE)
   if(_findgit_role STREQUAL "PROJECT" AND NOT TARGET Git::Git)
     add_executable(Git::Git IMPORTED)
-    set_property(TARGET Git::Git PROPERTY IMPORTED_LOCATION "${GIT_EXECUTABLE}")
+    set_property(TARGET Git::Git PROPERTY IMPORTED_LOCATION "${版本库工具}")
   endif()
   unset(_findgit_role)
 endif()
 
 include(FindPackageHandleStandardArgs)
 find_package_handle_standard_args(Git
-                                  REQUIRED_VARS GIT_EXECUTABLE
+                                  REQUIRED_VARS 版本库工具
                                   VERSION_VAR Git_VERSION)

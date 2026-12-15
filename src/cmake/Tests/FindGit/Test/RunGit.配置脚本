@@ -20,5 +20,5 @@ function(run_git exe exe_display)
   endif()
 endfunction()
 
-run_git("${GIT_EXECUTABLE}" "\${GIT_EXECUTABLE}")
-run_git("${GIT_EXECUTABLE_TARGET}" "Git::Git")
+run_git("${版本库工具}" "\${版本库工具}")
+run_git("${版本库目标}" "Git::Git")

@@ -21,6 +21,7 @@
 #include "cmDiagnostics.h"
 #include "cmExpandedCommandArgument.h"
 #include "cmList.h"
+#include "cmLocalize.h"
 #include "cmMakefile.h"
 #include "cmMessageType.h"
 #include "cmState.h"
@@ -336,13 +337,24 @@ bool cmConditionEvaluator::IsKeyword(
     return false;
   }
 
-  return argument.GetValue() == keyword;
+  return argument.GetValue() == keyword ||
+    cmLocalize::匹配关键字(keyword, argument.GetValue());
 }
 
 //=========================================================================
 bool cmConditionEvaluator::GetBooleanValue(
   cmExpandedCommandArgument& arg) const
 {
+  // 中文方言的布尔字面量：真/假/开/关/是/否。
+  switch (cmLocalize::布尔字面量(arg.GetValue())) {
+    case 1:
+      return true;
+    case 0:
+      return false;
+    default:
+      break;
+  }
+
   // Check basic and named constants.
   if (cmIsOn(arg.GetValue())) {
     return true;
