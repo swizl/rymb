@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Update the version component if it looks like a date or -f is given.
-version_file="${BASH_SOURCE%/*}/CMakeVersion.cmake"
+version_file="${BASH_SOURCE%/*}/构建器版本.配置脚本"
 if test "x$1" = "x-f"; then shift ; n='*' ; else n='\{8\}' ; fi
 if test "$#" -gt 0; then echo 1>&2 "usage: CMakeVersion.bash [-f]"; exit 1; fi
 sed -i -e '

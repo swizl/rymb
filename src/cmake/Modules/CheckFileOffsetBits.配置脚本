@@ -1,0 +1,4 @@
+# 兼容模块：上游 CMake 4 已移除 CheckFileOffsetBits。
+# libarchive 构建脚本只调用它、并不使用其检测结果，这里保持空实现即可。
+macro(CHECK_FILE_OFFSET_BITS)
+endmacro()
