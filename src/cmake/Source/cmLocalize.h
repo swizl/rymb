@@ -342,6 +342,10 @@ inline void 翻译参数(std::string const& 英文命令,
     // 条件运算符由 cmConditionEvaluator 按词匹配，避免误改右值文本。
     return;
   }
+  if (英文命令 == "function" || 英文命令 == "macro") {
+    // 函数/宏的参数名是标识符，不能按关键字表翻译。
+    return;
+  }
   if (英文命令 == "include") {
     for (auto& 项 : 参数) {
       if (项.Delim == cmListFileArgument::Unquoted) {

@@ -18,6 +18,7 @@
 #include "cmDiagnostics.h"
 #include "cmList.h"
 #include "cmListFileLexer.h"
+#include "cmLocalize.h"
 #include "cmMakefile.h"
 #include "cmMessageType.h"
 #include "cmStringAlgorithms.h"
@@ -358,7 +359,7 @@ cm::optional<cmListFileContext> cmListFileParser::CheckNesting() const
   std::vector<NestingState> stack;
 
   for (auto const& func : this->ListFile->Functions) {
-    auto const& name = func.LowerCaseName();
+    std::string const name = cmLocalize::命令名(func.LowerCaseName());
     if (name == "if") {
       stack.push_back({
         NestingStateEnum::If,

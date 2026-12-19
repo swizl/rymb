@@ -1744,10 +1744,14 @@ void cmMakefile::Configure()
 #endif
 
   if (this->IsRootMakefile()) {
+    // 中文方言：命令名先映射为英文，再按字面量做策略预扫描。
+    auto 英文命令名 = [](cmListFileFunction const& func) {
+      return cmLocalize::命令名(func.LowerCaseName());
+    };
     bool hasVersion = false;
     // search for the right policy command
     for (cmListFileFunction const& func : listFile.Functions) {
-      if (func.LowerCaseName() == "cmake_minimum_required"_s) {
+      if (英文命令名(func) == "cmake_minimum_required"_s) {
         hasVersion = true;
         break;
       }
@@ -1774,7 +1778,7 @@ void cmMakefile::Configure()
         allowedCommands.insert("message");
         isProblem = false;
         for (cmListFileFunction const& func : listFile.Functions) {
-          if (!cm::contains(allowedCommands, func.LowerCaseName())) {
+          if (!cm::contains(allowedCommands, 英文命令名(func))) {
             isProblem = true;
             break;
           }
@@ -1794,7 +1798,7 @@ void cmMakefile::Configure()
     bool hasProject = false;
     // search for a project command
     for (cmListFileFunction const& func : listFile.Functions) {
-      if (func.LowerCaseName() == "project"_s) {
+      if (英文命令名(func) == "project"_s) {
         hasProject = true;
         break;
       }

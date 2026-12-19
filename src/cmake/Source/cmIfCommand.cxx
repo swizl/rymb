@@ -15,6 +15,7 @@
 #include "cmExpandedCommandArgument.h"
 #include "cmFunctionBlocker.h"
 #include "cmListFileCache.h"
+#include "cmLocalize.h"
 #include "cmMakefile.h"
 #include "cmMessageType.h"
 #include "cmOutputConverter.h"
@@ -70,14 +71,15 @@ bool cmIfFunctionBlocker::Replay(std::vector<cmListFileFunction> functions,
   int scopeDepth = 0;
   for (cmListFileFunction const& func : functions) {
     // keep track of scope depth
-    if (func.LowerCaseName() == "if") {
+    std::string const 函数名 = cmLocalize::命令名(func.LowerCaseName());
+    if (函数名 == "if") {
       scopeDepth++;
     }
-    if (func.LowerCaseName() == "endif") {
+    if (函数名 == "endif") {
       scopeDepth--;
     }
     // watch for our state change
-    if (scopeDepth == 0 && func.LowerCaseName() == "else") {
+    if (scopeDepth == 0 && 函数名 == "else") {
       cmListFileBacktrace elseBT = mf.GetBacktrace().Push(
         cmListFileContext{ func.OriginalName(),
                            this->GetStartingContext().FilePath, func.Line() });
@@ -100,7 +102,7 @@ bool cmIfFunctionBlocker::Replay(std::vector<cmListFileFunction> functions,
         mf.PrintCommandTrace(func, elseBT,
                              cmMakefile::CommandMissingFromStack::Yes);
       }
-    } else if (scopeDepth == 0 && func.LowerCaseName() == "elseif") {
+    } else if (scopeDepth == 0 && 函数名 == "elseif") {
       cmListFileBacktrace elseifBT = mf.GetBacktrace().Push(
         cmListFileContext{ func.OriginalName(),
                            this->GetStartingContext().FilePath, func.Line() });

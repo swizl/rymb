@@ -338,7 +338,7 @@ bool cmConditionEvaluator::IsKeyword(
   }
 
   return argument.GetValue() == keyword ||
-    cmLocalize::匹配关键字(keyword, argument.GetValue());
+    cmLocalize::匹配关键字(std::string(keyword), argument.GetValue());
 }
 
 //=========================================================================

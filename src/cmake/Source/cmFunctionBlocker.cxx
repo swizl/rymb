@@ -10,15 +10,17 @@
 
 #include "cmDiagnostics.h"
 #include "cmExecutionStatus.h"
+#include "cmLocalize.h"
 #include "cmMakefile.h"
 #include "cmake.h"
 
 bool cmFunctionBlocker::IsFunctionBlocked(cmListFileFunction const& lff,
                                           cmExecutionStatus& status)
 {
-  if (lff.LowerCaseName() == this->StartCommandName()) {
+  std::string const 命令名 = cmLocalize::命令名(lff.LowerCaseName());
+  if (命令名 == this->StartCommandName()) {
     this->ScopeDepth++;
-  } else if (lff.LowerCaseName() == this->EndCommandName()) {
+  } else if (命令名 == this->EndCommandName()) {
     this->ScopeDepth--;
     if (this->ScopeDepth == 0U) {
       cmMakefile& mf = status.GetMakefile();
