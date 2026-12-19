@@ -13,7 +13,7 @@ block()
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(ShortName \"${CMAKE_COMMAND}\" -E false)
 set_tests_properties(ShortName PROPERTIES LABELS \"Label1;Label2\")
 add_test(LongerName \"${CMAKE_COMMAND}\" -E false)
@@ -29,7 +29,7 @@ block()
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(A \"${CMAKE_COMMAND}\" -E true)
 set_tests_properties(A PROPERTIES LABELS \"Label1;Label2\")
 add_test(B \"${CMAKE_COMMAND}\" -E true)
@@ -187,7 +187,7 @@ block()
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(works \"${CMAKE_COMMAND}\" -E true)
 add_test(fails \"${CMAKE_COMMAND}\" -E false)
 ")
@@ -253,7 +253,7 @@ function(run_BadCTestTestfile)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 subdirs()
 ")
 
@@ -270,22 +270,22 @@ function(run_Subdirectories)
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}/add_subdirectory/sub")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}/subdirs")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}/subdirs/sub")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_subdirectory(add_subdirectory)
 subdirs(subdirs)
 ")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/add_subdirectory/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/add_subdirectory/测试清单.配置脚本" "
 add_test(add_subdirectory \"${CMAKE_COMMAND}\" -E echo add_subdirectory)
 add_subdirectory(sub)
 ")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/add_subdirectory/sub/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/add_subdirectory/sub/测试清单.配置脚本" "
 add_test(add_subdirectory.sub \"${CMAKE_COMMAND}\" -E echo add_subdirectory.sub)
 ")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/subdirs/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/subdirs/测试清单.配置脚本" "
 add_test(subdirs \"${CMAKE_COMMAND}\" -E echo subdirs)
 subdirs(sub)
 ")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/subdirs/sub/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/subdirs/sub/测试清单.配置脚本" "
 add_test(subdirs.sub \"${CMAKE_COMMAND}\" -E echo subdirs.sub)
 ")
 
@@ -298,7 +298,7 @@ function(run_MergeOutput)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(MergeOutput \"${CMAKE_COMMAND}\" -P \"${RunCMake_SOURCE_DIR}/MergeOutput.配置脚本\")
 ")
 
@@ -311,7 +311,7 @@ function(run_LabelCount)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E echo \"test1\")
 set_tests_properties(test1 PROPERTIES LABELS 'bar')
 
@@ -335,7 +335,7 @@ function(run_RequiredRegexFoundTest)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E echo \"test1\")
 set_tests_properties(test1 PROPERTIES PASS_REGULAR_EXPRESSION \"foo;test1;bar\")
 ")
@@ -349,7 +349,7 @@ function(run_RequiredRegexNotFoundTest)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E echo \"test1\")
 set_tests_properties(test1 PROPERTIES PASS_REGULAR_EXPRESSION \"foo;toast1;bar\" WILL_FAIL True)
 ")
@@ -363,7 +363,7 @@ function(run_FailRegexFoundTest)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E echo \"test1\")
 set_tests_properties(test1 PROPERTIES FAIL_REGULAR_EXPRESSION \"foo;test1;bar\" WILL_FAIL True)
 ")
@@ -377,7 +377,7 @@ function(run_SkipRegexFoundTest)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E echo \"test1\")
 set_tests_properties(test1 PROPERTIES SKIP_REGULAR_EXPRESSION \"test1\")
 ")
@@ -393,7 +393,7 @@ function(run_TestsFromFileTest case)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
 
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(Test1 \"${CMAKE_COMMAND}\" -E echo \"test1\")
 add_test(Test2 \"${CMAKE_COMMAND}\" -E echo \"test2\")
 add_test(Test11 \"${CMAKE_COMMAND}\" -E echo \"test11\")
@@ -413,7 +413,7 @@ function(run_SerialFailed)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(NoSuchCommand no_such_command)
 set_tests_properties(NoSuchCommand PROPERTIES RUN_SERIAL ON)
 add_test(Echo \"${CMAKE_COMMAND}\" -E echo \"EchoTest\")
@@ -428,7 +428,7 @@ function(run_Parallel case)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 foreach(i RANGE 1 6)
   add_test(test\${i} \"${CMAKE_COMMAND}\" -E true)
 endforeach()
@@ -466,7 +466,7 @@ function(run_TestLoad name load)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
   add_test(TestLoad1 \"${CMAKE_COMMAND}\" -E echo \"test of --test-load\")
   set_tests_properties(TestLoad1 PROPERTIES PROCESSORS 2)
   add_test(TestLoad2 \"${CMAKE_COMMAND}\" -E echo \"test of --test-load\")
@@ -503,7 +503,7 @@ function(run_TestOutputSize)
   file(WRITE "${RunCMake_TEST_BINARY_DIR}/DartConfiguration.tcl" "
 BuildDirectory: ${RunCMake_TEST_BINARY_DIR}
 ")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
   add_test(PassingTest \"${CMAKE_COMMAND}\" -E echo PassingTestOutput)
   add_test(FailingTest \"${CMAKE_COMMAND}\" -E no_such_command)
 ")
@@ -526,7 +526,7 @@ function(run_TestOutputTruncation mode expected)
   file(WRITE "${RunCMake_TEST_BINARY_DIR}/DartConfiguration.tcl" "
 BuildDirectory: ${RunCMake_TEST_BINARY_DIR}
 ")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
   add_test(Truncation_${mode} \"${CMAKE_COMMAND}\" -E echo 123456789)
 ")
   run_cmake_command(TestOutputTruncation_${mode}
@@ -547,7 +547,7 @@ function(run_stop_on_failure)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E false)
 add_test(test2 \"${CMAKE_COMMAND}\" -E echo \"not running\")
 ")
@@ -565,7 +565,7 @@ function(run_TestAffinity)
   # Create a test with affinity enabled.  The default PROCESSORS
   # value is 1, so our expected output checks that this is the
   # number of processors in the mask.
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
   add_test(Affinity \"${TEST_AFFINITY}\")
   set_tests_properties(Affinity PROPERTIES PROCESSOR_AFFINITY ON)
 ")
@@ -582,7 +582,7 @@ function(run_TestStdin)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
   add_test(TestStdin \"${TEST_PRINT_STDIN}\")
   ")
   run_cmake_command(TestStdin ${CMAKE_CTEST_COMMAND} -V)
@@ -623,7 +623,7 @@ block()
 set(CTEST_CUSTOM_PRE_TEST \"\\\"${CMAKE_COMMAND}\\\" -E echo \\\"Custom Pre-Test\\\"\")
 set(CTEST_CUSTOM_POST_TEST \"\\\"${CMAKE_COMMAND}\\\" -E echo \\\"Custom Post-Test\\\"\")
 ")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
   add_test(Echo \"${CMAKE_COMMAND}\" -E echo)
 ")
   run_cmake_command(CustomPrePost ${CMAKE_CTEST_COMMAND})
@@ -635,7 +635,7 @@ function(run_ShowOnly)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
     add_test(ShowOnly \"${CMAKE_COMMAND}\" -E echo)
     set_tests_properties(ShowOnly PROPERTIES
       GENERATED_RESOURCE_SPEC_FILE \"/Path/Does/Not/Exist\"
@@ -671,7 +671,7 @@ function(run_NoTests)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "")
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "")
   run_cmake_command(no-tests_ignore ${CMAKE_CTEST_COMMAND} --no-tests=ignore)
   run_cmake_command(no-tests_error ${CMAKE_CTEST_COMMAND} --no-tests=error)
   run_cmake_command(no-tests_bad ${CMAKE_CTEST_COMMAND} --no-tests=bad)
@@ -772,7 +772,7 @@ function(run_testDir testName testPreset)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}/sub")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/sub/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/sub/测试清单.配置脚本" "
   add_test(Test1 \"${CMAKE_COMMAND}\" -E true)
   add_test(Test2 \"${CMAKE_COMMAND}\" -E true)
   ")
@@ -1013,7 +1013,7 @@ block()
   file(WRITE "${bin}/DartConfiguration.tcl"
     "BuildDirectory: ${bin}\n"
     "SourceDirectory: ${src}\n")
-  file(WRITE "${bin}/CTestTestfile.配置脚本" "
+  file(WRITE "${bin}/测试清单.配置脚本" "
 add_test(print-env \"${CMAKE_COMMAND}\" -E environment)
 set_tests_properties(print-env PROPERTIES PASS_REGULAR_EXPRESSION \"DASHBOARD_PRESET_ENV=from-preset\")
 ")
@@ -1039,7 +1039,7 @@ block()
   file(WRITE "${bin}/DartConfiguration.tcl"
     "BuildDirectory: ${bin}\n"
     "SourceDirectory: ${src}\n")
-  file(WRITE "${bin}/CTestTestfile.配置脚本" "
+  file(WRITE "${bin}/测试清单.配置脚本" "
 foreach(i RANGE 1 6)
   add_test(test\${i} \"${CMAKE_COMMAND}\" -E true)
 endforeach()
@@ -1068,7 +1068,7 @@ block()
   file(WRITE "${bin}/DartConfiguration.tcl"
     "BuildDirectory: ${bin}\n"
     "SourceDirectory: ${src}\n")
-  file(WRITE "${bin}/CTestTestfile.配置脚本" "")
+  file(WRITE "${bin}/测试清单.配置脚本" "")
   set(RunCMake_TEST_SOURCE_DIR "${src}")
   set(RunCMake_TEST_BINARY_DIR "${bin}")
   set(RunCMake_TEST_NO_CLEAN 1)
@@ -1102,7 +1102,7 @@ set_tests_properties(env PROPERTIES
   if(TEST_ERROR_MODE)
     string(APPEND tests "add_test(error-mode \"${TEST_ERROR_MODE}\" ${mode})\n")
   endif()
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "${tests}")
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "${tests}")
   file(WRITE "${RunCMake_TEST_BINARY_DIR}/DartConfiguration.tcl"
     "BuildDirectory: ${RunCMake_TEST_BINARY_DIR}\n"
     "SourceDirectory: ${RunCMake_TEST_BINARY_DIR}\n")
@@ -1138,7 +1138,7 @@ function(run_output_junit)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E false)
 add_test(test2 \"${CMAKE_COMMAND}\" -E echo \"hello world\")
 add_test(test3 \"${CMAKE_COMMAND}\" -E true)
@@ -1156,7 +1156,7 @@ function(run_output_junit_invalid)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E true)
 ")
   set(output_dir "${RunCMake_TEST_BINARY_DIR}/not-a-dir")
@@ -1177,7 +1177,7 @@ block()
   file(WRITE "${RunCMake_TEST_BINARY_DIR}/DartConfiguration.tcl" "
 BuildDirectory: ${RunCMake_TEST_BINARY_DIR}
 ")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E true)
 ")
   run_cmake_command(TimeoutDefault ${CMAKE_CTEST_COMMAND} -V)
@@ -1190,7 +1190,7 @@ if(WIN32)
     set(RunCMake_TEST_NO_CLEAN 1)
     file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
     file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-    file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+    file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E true)
 set_tests_properties(test1 PROPERTIES TIMEOUT_SIGNAL_NAME SIGUSR1)
 set_tests_properties(test1 PROPERTIES TIMEOUT_SIGNAL_GRACE_PERIOD 1)
@@ -1203,7 +1203,7 @@ else()
     set(RunCMake_TEST_NO_CLEAN 1)
     file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
     file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-    file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+    file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E true)
 set_tests_properties(test1 PROPERTIES TIMEOUT_SIGNAL_NAME NOTASIG)
 set_tests_properties(test1 PROPERTIES TIMEOUT_SIGNAL_GRACE_PERIOD 0)
@@ -1218,7 +1218,7 @@ block()
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 foreach(i RANGE 1 5)
   add_test(test\${i} \"${CMAKE_COMMAND}\" -E true)
 endforeach()
@@ -1232,7 +1232,7 @@ function(run_PassthroughTest case)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(echo_test \"${CMAKE_COMMAND}\" -E echo \"base_output\")
 add_test(echo_test2 \"${CMAKE_COMMAND}\" -E echo \"second_test\")
 ")
@@ -1271,7 +1271,7 @@ block()
 BuildDirectory: ${RunCMake_TEST_BINARY_DIR}
 CTestTestCoverageTool: LLVM-COV
 ")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(test1 \"${CMAKE_COMMAND}\" -E true)
 ")
   run_cmake_command(CoverageTool ${CMAKE_CTEST_COMMAND} -V)
@@ -1353,7 +1353,7 @@ function(run_TestMaxWidth name kind lastName args)
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
   add_test(test1 \"${CMAKE_COMMAND}\" -E echo test)
   add_test(test2 \"${CMAKE_COMMAND}\" -E echo test)
   add_test(${lastName} \"${CMAKE_COMMAND}\" -E echo test)

@@ -87,7 +87,7 @@ block()
   set(RunCMake_TEST_NO_CLEAN 1)
   file(REMOVE_RECURSE "${RunCMake_TEST_BINARY_DIR}")
   file(MAKE_DIRECTORY "${RunCMake_TEST_BINARY_DIR}")
-  file(WRITE "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本" "
+  file(WRITE "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本" "
 add_test(t1 \"${CMAKE_COMMAND}\" -E true)
 ")
   set(cov_dir "${RunCMake_TEST_BINARY_DIR}/coverage")
@@ -96,7 +96,7 @@ add_test(t1 \"${CMAKE_COMMAND}\" -E true)
 endblock()
 
 # The CMAKE coverage tool.  Make a clean test tree that uses it, with the
-# given CTestTestfile.配置脚本 content, and set tree in the caller.
+# given 测试清单.配置脚本 content, and set tree in the caller.
 function(prepare_CoverageToolCMake case testfile)
   set(tree ${RunCMake_BINARY_DIR}/${case})
   file(REMOVE_RECURSE "${tree}")
@@ -105,7 +105,7 @@ function(prepare_CoverageToolCMake case testfile)
 BuildDirectory: ${tree}
 CTestTestCoverageTool: CMAKE
 ")
-  file(WRITE "${tree}/CTestTestfile.配置脚本" "${testfile}")
+  file(WRITE "${tree}/测试清单.配置脚本" "${testfile}")
   set(tree "${tree}" PARENT_SCOPE)
 endfunction()
 

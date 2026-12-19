@@ -2,10 +2,10 @@ CMake Error at [^
 ]*/Tests/RunCMake/CTest/TestfileErrors-Script\.配置脚本:1 \(message\):
   SEND_ERROR
 Call Stack \(most recent call first\):
-  CTestTestfile\.配置脚本:[0-9]+ \(include\)
+  测试清单\.配置脚本:[0-9]+ \(include\)
 +
 CMake Error at [^
 ]*/Tests/RunCMake/CTest/TestfileErrors-Script\.配置脚本:2 \(message\):
   FATAL_ERROR
 Call Stack \(most recent call first\):
-  CTestTestfile\.配置脚本:[0-9]+ \(include\)
+  测试清单\.配置脚本:[0-9]+ \(include\)

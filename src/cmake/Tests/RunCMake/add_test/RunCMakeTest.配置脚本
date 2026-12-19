@@ -8,7 +8,7 @@ set(ENV{CTEST_OUTPUT_ON_FAILURE} 1)
 function(run_case CASE_NAME)
   set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/CMP0110-${CASE_NAME}-build)
   run_cmake(CMP0110-${CASE_NAME})
-  # Run ctest on the generated CTestTestfile.配置脚本.
+  # Run ctest on the generated 测试清单.配置脚本.
   set(RunCMake_TEST_NO_CLEAN 1)
   run_cmake_command(CMP0110-${CASE_NAME}-ctest ${CMAKE_CTEST_COMMAND} -C Debug)
 endfunction()
@@ -40,7 +40,7 @@ endforeach()
 block()
   set(RunCMake_TEST_BINARY_DIR ${RunCMake_BINARY_DIR}/EmptyArgument-build)
   run_cmake(EmptyArgument)
-  # Run ctest on the generated CTestTestfile.配置脚本.
+  # Run ctest on the generated 测试清单.配置脚本.
   set(RunCMake_TEST_NO_CLEAN 1)
   run_cmake_command(EmptyArgument-ctest ${CMAKE_CTEST_COMMAND} -C Debug)
 endblock()

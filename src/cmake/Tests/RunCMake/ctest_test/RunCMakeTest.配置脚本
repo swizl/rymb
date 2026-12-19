@@ -57,7 +57,7 @@ endforeach()
   file(MAKE_DIRECTORY "${case_binary_dir}")
   file(WRITE "${case_binary_dir}/DartConfiguration.tcl"
     "BuildDirectory: ${case_binary_dir}\nSourceDirectory: ${case_source_dir}\n")
-  file(WRITE "${case_binary_dir}/CTestTestfile.配置脚本"
+  file(WRITE "${case_binary_dir}/测试清单.配置脚本"
     "add_test(test1 \"${CMAKE_COMMAND}\" -E true)\n"
     "add_test(test2 \"${CMAKE_COMMAND}\" -E true)\n"
     "add_test(test3 \"${CMAKE_COMMAND}\" -E true)\n")

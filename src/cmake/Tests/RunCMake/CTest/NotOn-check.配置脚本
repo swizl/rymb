@@ -1,4 +1,4 @@
-set(f "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本")
+set(f "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本")
 if(NOT EXISTS "${f}")
   set(RunCMake_TEST_FAILED "File does not exist:\n  ${f}")
 endif()

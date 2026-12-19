@@ -1,8 +1,8 @@
-set(testfile "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本")
+set(testfile "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本")
 if(EXISTS "${testfile}")
   file(READ "${testfile}" testfile_contents)
 else()
-  set(RunCMake_TEST_FAILED "Could not find expected CTestTestfile.配置脚本.")
+  set(RunCMake_TEST_FAILED "Could not find expected 测试清单.配置脚本.")
   return()
 endif()
 

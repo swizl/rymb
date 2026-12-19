@@ -1,8 +1,8 @@
-# Assert the serialization of the generated CTestTestfile.配置脚本 for the
+# Assert the serialization of the generated 测试清单.配置脚本 for the
 # TEST_INCLUDE_FILE(S) generator-expression feature.
-set(ctf "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本")
+set(ctf "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本")
 if(NOT EXISTS "${ctf}")
-  set(RunCMake_TEST_FAILED "CTestTestfile.配置脚本 not found:\n  ${ctf}")
+  set(RunCMake_TEST_FAILED "测试清单.配置脚本 not found:\n  ${ctf}")
   return()
 endif()
 file(READ "${ctf}" content)

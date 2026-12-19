@@ -2,7 +2,7 @@ enable_testing()
 
 set(d "${CMAKE_CURRENT_BINARY_DIR}")
 
-# This case only asserts serialization of the generated CTestTestfile.配置脚本;
+# This case only asserts serialization of the generated 测试清单.配置脚本;
 # ctest is never run, so the referenced paths need not exist.
 
 # (1) A genex result containing ';' is split into multiple includes (list

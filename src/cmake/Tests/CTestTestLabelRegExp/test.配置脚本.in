@@ -1,4 +1,4 @@
-configure_file(${SOURCE_DIR}/CTestTestfile.配置脚本.in CTestTestfile.配置脚本)
+configure_file(${SOURCE_DIR}/测试清单.配置脚本.in 测试清单.配置脚本)
 
 function(get_test_list TEST_LIST)
   set(QUERY_COMMAND ${CMAKE_CTEST_COMMAND} -N ${ARGN})

@@ -417,7 +417,7 @@ void cmLocalGenerator::GenerateTestFiles()
 
   std::string file =
     cmStrCat(this->StateSnapshot.GetDirectory().GetCurrentBinary(),
-             "/CTestTestfile.配置脚本"_s);
+             "/测试清单.配置脚本"_s);
   this->GlobalGenerator->AddTestFile(file);
 
   cmGeneratedFileStream fout(file);

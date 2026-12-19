@@ -91,7 +91,7 @@ function(run_discover_out_of_date_case CASE_NAME TARGET_NAME EXPECTED_TESTS_REGE
     check_discovered_build_depends(${CASE_NAME} ${discovered_tests_file})
   else()
     set(discovered_tests_file
-      "${RunCMake_TEST_BINARY_DIR}/CTestTestfile.配置脚本")
+      "${RunCMake_TEST_BINARY_DIR}/测试清单.配置脚本")
     check_discovered_build_depends(${CASE_NAME} ${discovered_tests_file})
   endif()
 
