@@ -26,7 +26,7 @@ cmake_version_component()
 {
   sed -n "
 /^set(CMake_VERSION_${1}/ {s/set(CMake_VERSION_${1} *\([0-9]*\)).*/\1/;p;}
-" "${cmake_source_dir}/Source/CMakeVersion.cmake"
+" "${cmake_source_dir}/Source/构建器版本.配置脚本"
 }
 
 # Install destination extraction function.

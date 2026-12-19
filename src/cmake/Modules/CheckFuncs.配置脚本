@@ -1,0 +1,19 @@
+# 兼容模块：上游 CMake 4 移除了 CheckFuncs，但 libarchive 仍使用其中的
+# CHECK_FUNCTION_EXISTS_GLIBC(函数 结果变量)。这里给出等价的轻量实现。
+include(CheckCSourceCompiles)
+
+macro(CHECK_FUNCTION_EXISTS_GLIBC _func _var)
+  if(NOT DEFINED ${_var})
+    check_c_source_compiles("
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <time.h>
+#include <fcntl.h>
+#include <unistd.h>
+int main(void) { (void)&${_func}; return 0; }" ${_var})
+  endif()
+endmacro()

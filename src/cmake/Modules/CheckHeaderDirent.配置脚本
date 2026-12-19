@@ -1,0 +1,12 @@
+# 兼容模块：上游 CMake 4 已移除 CheckHeaderDirent。
+# 检测 struct dirent 是否带有 d_type 成员，结果写入 HAVE_DIRENT_D_TYPE。
+include(CheckCSourceCompiles)
+
+macro(CHECK_HEADER_DIRENT)
+  if(NOT DEFINED HAVE_DIRENT_D_TYPE)
+    check_c_source_compiles("
+#include <sys/types.h>
+#include <dirent.h>
+int main(void) { struct dirent d; d.d_type = 0; return 0; }" HAVE_DIRENT_D_TYPE)
+  endif()
+endmacro()

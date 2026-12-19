@@ -451,7 +451,7 @@ endif()
 #
 #-----------------------------------------------------------------------
 include(Source/CMakeCopyright.配置脚本)
-include(Source/CMakeVersion.配置脚本)
+include(Source/构建器版本.配置脚本)
 
 include(CTest)
 

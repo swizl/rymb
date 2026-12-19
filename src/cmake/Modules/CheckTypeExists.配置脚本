@@ -1,0 +1,14 @@
+# 兼容模块：上游 CMake 4 已移除 CheckTypeExists。
+# CHECK_TYPE_EXISTS(类型 "头文件1;头文件2" 结果变量)
+include(CheckCSourceCompiles)
+
+macro(CHECK_TYPE_EXISTS _type _headers _var)
+  if(NOT DEFINED ${_var})
+    set(_src "")
+    foreach(_h ${_headers})
+      string(APPEND _src "#include <${_h}>\n")
+    endforeach()
+    string(APPEND _src "int main(void) { ${_type} v; (void)v; return 0; }\n")
+    check_c_source_compiles("${_src}" ${_var})
+  endif()
+endmacro()

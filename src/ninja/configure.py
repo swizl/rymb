@@ -246,7 +246,7 @@ if options.host:
 else:
     host = platform
 
-BUILD_FILENAME = 'build.ninja'
+BUILD_FILENAME = '构建.构建文件'
 ninja_writer = ninja_syntax.Writer(open(BUILD_FILENAME, 'w'))
 n: Union[ninja_syntax.Writer, Bootstrap] = ninja_writer
 
